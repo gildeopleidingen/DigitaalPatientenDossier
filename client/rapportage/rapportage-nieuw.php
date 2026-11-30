@@ -49,6 +49,29 @@ if (!$verzorgerregelId && !$isAdmin) {
     exit;
 }
 
+$sjablonen = [
+    'soep' => "S (Subjectief): \nO (Objectief): \nE (Evaluatie): \nP (Plan): ",
+    'sbar' => "S (Situatie): \nB (Achtergrond): \nA (Beoordeling): \nR (Aanbeveling): ",
+    'smart' => "S (Specifiek): \nM (Meetbaar): \nA (Acceptabel): \nR (Realistisch): \nT (Tijdsgebonden): ",
+];
+
+function normaliseerTekst(string $tekst): string
+{
+    $tekst = str_replace(["\r\n", "\r"], "\n", trim($tekst));
+    $regels = explode("\n", $tekst);
+
+    foreach ($regels as $i => $regel) {
+        $regels[$i] = trim($regel);
+    }
+
+    return implode("\n", $regels);
+}
+
+$legeSjablonen = [];
+foreach ($sjablonen as $sjabloon) {
+    $legeSjablonen[] = normaliseerTekst($sjabloon);
+}
+
 $error = '';
 
 if (isset($_POST['opslaan'])) {
@@ -56,6 +79,8 @@ if (isset($_POST['opslaan'])) {
 
     if ($inhoud === '') {
         $error = 'Rapportage mag niet leeg zijn.';
+    } elseif (in_array(normaliseerTekst($inhoud), $legeSjablonen, true)) {
+        $error = 'Vul het sjabloon in; een leeg sjabloon kan niet worden opgeslagen.';
     } else {
         // 2. Admin die nog niet gekoppeld is: automatisch koppelen als verzorger
         if (!$verzorgerregelId && $isAdmin) {
@@ -153,11 +178,7 @@ if (isset($_POST['opslaan'])) {
     <script src="../../assets/js/validatie.js"></script>
     <?php if ($toonTemplateKnoppen): ?>
         <script>
-            const sjablonen = {
-                'soep': "S (Subjectief): \nO (Objectief): \nE (Evaluatie): \nP (Plan): ",
-                'sbar': "S (Situatie): \nB (Achtergrond): \nA (Beoordeling): \nR (Aanbeveling): ",
-                'smart': "S (Specifiek): \nM (Meetbaar): \nA (Acceptabel): \nR (Realistisch): \nT (Tijdsgebonden): "
-            };
+            const sjablonen = <?= json_encode($sjablonen, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 
             function getRapportageTextarea() {
                 return document.getElementById('rapportageInhoud') || document.querySelector('textarea[name="inhoud"]');
@@ -166,6 +187,7 @@ if (isset($_POST['opslaan'])) {
             function insertTemplate(type) {
                 const textarea = getRapportageTextarea();
                 if (!textarea) return;
+                if (textarea.value.trim() !== '' && !confirm('Huidige tekst vervangen?')) return;
 
                 const tekst = sjablonen[type] || '';
                 if (!tekst) return;
@@ -174,7 +196,7 @@ if (isset($_POST['opslaan'])) {
                 textarea.focus();
             }
 
-            function SetTextarea() {
+            function setTextarea() {
                 const textarea = getRapportageTextarea();
                 if (!textarea || textarea.value.trim() !== '') return;
                 insertTemplate('soep');
@@ -183,11 +205,12 @@ if (isset($_POST['opslaan'])) {
             function wisVeld() {
                 const textarea = getRapportageTextarea();
                 if (!textarea) return;
+                if (textarea.value.trim() !== '' && !confirm('Huidige tekst vervangen?')) return;
                 textarea.value = '';
                 textarea.focus();
             }
 
-            SetTextarea();
+            setTextarea();
         </script>
     <?php endif; ?>
 </body>
