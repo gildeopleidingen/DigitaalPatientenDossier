@@ -1,9 +1,3 @@
--- Bijwerken van de index op email: toevoegen als UNIQUE voor alle drie databases (dpd, dpd_dev, dpd_test)
-ALTER TABLE `dpd`.`medewerker` ADD UNIQUE `email` (`email`) USING BTREE;
-ALTER TABLE `dpd_dev`.`medewerker` ADD UNIQUE `email` (`email`) USING BTREE;
-ALTER TABLE `dpd_test`.`medewerker` ADD UNIQUE `email` (`email`) USING BTREE;
-
-
 -- Aanmaken van stored procedures voor het synchroniseren van medewerkers tussen databases
 DROP PROCEDURE IF EXISTS usp_SyncMedewerkers_dpddev_from_dpd;
 
