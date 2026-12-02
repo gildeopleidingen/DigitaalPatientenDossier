@@ -1,30 +1,49 @@
 <?php
+require_once __DIR__ . '/../models/Auth.php';
+
 if (!isset($_SESSION['loggedin_id'])) {
     header("Location: ../index.php");
 }
 
-$id = $_SESSION['loggedin_id'];
+$headerLoggedInId = (int)$_SESSION['loggedin_id'];
+$isAdmin = Auth::isAdmin();
 
-$result = DatabaseConnection::getConn()->prepare("SELECT naam, foto FROM medewerker WHERE id = ?");
-$result->bind_param("i", $id);
-$result->execute();
-$medewerker = $result->get_result()->fetch_assoc();
+$headerUserStmt = DatabaseConnection::getConn()->prepare("SELECT naam, foto FROM medewerker WHERE id = ?");
+$headerUserStmt->bind_param("i", $headerLoggedInId);
+$headerUserStmt->execute();
+$headerUser = $headerUserStmt->get_result()->fetch_assoc();
+$headerUserStmt->close();
 ?>
 <style>
+    html {
+        scrollbar-gutter: stable;
+        background-color: #00365E;
+    }
+    body {
+        background-color: #00365E;
+    }
+    .navbar {
+        min-height: 66px;
+    }
 
-    .profile-pic{
-   display: inline-block;
-   vertical-align: middle;
-    width: 50px;
-    height: 50px;
-    overflow: hidden;
-   border-radius: 50%;
-}
+    .profile-pic {
+        display: inline-block;
+        vertical-align: middle;
+        width: 50px;
+        height: 50px;
+        overflow: hidden;
+        border-radius: 50%;
+        cursor: pointer;
+    }
+    .profile-menu .dropdown-toggle {
+        cursor: pointer;
+    }
 
 .profile-pic img{
    width: 100%;
-   height: auto;
+   height: 100%;
    object-fit: cover;
+   object-position: center;
 }
 .profile-menu .dropdown-menu {
   right: 0;
@@ -39,9 +58,7 @@ $medewerker = $result->get_result()->fetch_assoc();
   border-bottom: 0.3em solid;
 }
 </style>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
-    crossorigin="anonymous"></script>
+<script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" defer></script>
 <nav class="navbar navbar-expand-lg bg-body-tertiary fixed-top shadow-sm">
     <div class="container-fluid">
         <a class="navbar-brand" href="/dashboard.php">
@@ -69,27 +86,37 @@ $medewerker = $result->get_result()->fetch_assoc();
                 // Gebruik absolute paden
                 if ($key == "dashboard") {
                     echo "<li class='nav-item'><a href='/dashboard.php' class='nav-link $active' id='$key'>" . ucfirst($value) . "</a></li>";
-                } else if ($key == "medewerker" && $_SESSION['rol'] != 'beheerder' ) {
+                } else if ($key == "medewerker" && !$isAdmin) {
 
                 } else {
                     echo "<li class='nav-item'><a href='/{$value}/{$key}.php' class='nav-link $active' id='$key'>" . ucfirst($value) . "</a></li>";
                 }
             }
             ?>
-            <span class="ps-3 align"></span>
-                <div class="dropdown">
-                    <a class="nav-link dropdown-toggle" href="javascript:void(0)" role="button" id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                        <div class="profile-pic">
-                            <img src="data:image/png;base64,<?php echo base64_encode($medewerker['foto']); ?>" alt="Profile Picture">
-                        </div>
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profileDropdown">
-                        <li><a class="dropdown-item fw-bold"><?= $medewerker['naam'] ?></a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="../../../uitloggen.php">Uitloggen</a></li>
-                    </ul>
-                </div>
-            </span>
+            <li class="nav-item">
+                <?php if ($isAdmin): ?>
+                    <a href="/assets/beheerder_handleiding.pdf" target="_blank" rel="noopener" class="nav-link" onmouseup="this.blur()">Beheerder handleiding </a>
+                <?php else: ?>
+                    <a href="/assets/medewerker_handleiding.pdf" target="_blank" rel="noopener" class="nav-link" onmouseup="this.blur()">Medewerker handleiding </a>
+                <?php endif; ?>
+            </li>
+            <li class="nav-item dropdown profile-menu ms-3">
+                <a class="nav-link dropdown-toggle d-flex align-items-center p-0" href="javascript:void(0)" role="button" id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                    <div class="profile-pic">
+                        <?php
+                        $avatarSrc = !empty($headerUser['foto'])
+                            ? 'data:image/png;base64,' . base64_encode($headerUser['foto'])
+                            : '/assets/images/blank-avatar-photo-place-holder-600nw-1095249842.webp';
+                        ?>
+                        <img src="<?= $avatarSrc ?>" alt="Profielfoto">
+                    </div>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="profileDropdown">
+                    <li><span class="dropdown-item-text fw-bold text-dark"><?= htmlspecialchars($headerUser['naam'] ?? 'Gebruiker') ?></span></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item text-danger" href="/uitloggen.php"><i class="fa fa-sign-out me-2"></i>Uitloggen</a></li>
+                </ul>
+            </li>
         </ul>
     </div>
 </nav>

@@ -1,29 +1,76 @@
 <?php
-session_start();
 include_once '../../database/DatabaseConnection.php';
 include_once '../../models/autoload.php';
-$Main = new Main();
 
-$clientId = $_SESSION['clientId'];
-$client = $Main->getClientById($clientId);
-if (!isset($clientId) || $client == null) {
-    header("Location: ../../index.php");
+Auth::startSession();
+
+Auth::requireLogin();
+
+$clientId = isset($_GET['id']) ? (int)$_GET['id'] : ($_SESSION['clientId'] ?? null);
+if (!$clientId) {
+    header("Location: ../client.php");
+    exit;
+}
+$_SESSION['clientId'] = (int)$clientId;
+
+$ClientModel = new ClientModel();
+$client = $ClientModel->getById($clientId);
+
+if (!$client) {
+    header("Location: ../client.php");
+    exit;
 }
 
-$medewerkers = DatabaseConnection::getConn()->prepare("SELECT * FROM medewerker");
-$medewerkers->execute();
-$medewerkers = $medewerkers->get_result()->fetch_all(MYSQLI_ASSOC);
+// Controleer of de gebruiker beheerder is met de statische methode
+if (!Auth::isAdmin()) {
+    header("Location: ../patiëntgegevens/patiëntgegevens.php?id=$clientId");
+    exit;
+}
 
-$stmt = DatabaseConnection::getConn()->prepare("SELECT * FROM verzorgerregel WHERE clientid = ?");
-$stmt->bind_param("i", $clientId);
-$stmt->execute();
-$stmt = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
-// Loop door alle medewerkers heen, als de medewerker al in de database staat, zet dan de checked variabele op true
+// Medewerkers ophalen
+$medewerkers = [];
+try {
+    $medStmt = DatabaseConnection::getConn()->prepare("SELECT * FROM medewerker WHERE is_deleted = 0");
+    if ($medStmt) {
+        $medStmt->execute();
+        $medewerkers = $medStmt->get_result()->fetch_all(MYSQLI_ASSOC);
+        $medStmt->close();
+    }
+} catch (Throwable $e) {
+    $medStmt = DatabaseConnection::getConn()->prepare("SELECT * FROM medewerker");
+    if ($medStmt) {
+        $medStmt->execute();
+        $medewerkers = $medStmt->get_result()->fetch_all(MYSQLI_ASSOC);
+        $medStmt->close();
+    }
+}
+
+// Actieve verzorgers ophalen (met fallback indien is_deleted nog niet aanwezig is)
+$actieveVerzorgers = [];
+try {
+    $stmt = DatabaseConnection::getConn()->prepare("SELECT medewerkerid FROM verzorgerregel WHERE clientid = ? AND is_deleted = 0");
+    if ($stmt) {
+        $stmt->bind_param("i", $clientId);
+        $stmt->execute();
+        $actieveVerzorgers = array_column($stmt->get_result()->fetch_all(MYSQLI_ASSOC), 'medewerkerid');
+        $stmt->close();
+    } else {
+        throw new Exception("Kolom is_deleted ontbreekt in verzorgerregel");
+    }
+} catch (Throwable $e) {
+    $stmt = DatabaseConnection::getConn()->prepare("SELECT medewerkerid FROM verzorgerregel WHERE clientid = ?");
+    if ($stmt) {
+        $stmt->bind_param("i", $clientId);
+        $stmt->execute();
+        $actieveVerzorgers = array_column($stmt->get_result()->fetch_all(MYSQLI_ASSOC), 'medewerkerid');
+        $stmt->close();
+    }
+}
+
+// Vink alleen actief gekoppelde verzorgers aan
 foreach ($medewerkers as $key => $medewerker) {
-    foreach ($stmt as $relation) {
-        if ($medewerker['id'] == $relation['medewerkerid']) {
-            $medewerkers[$key]['checked'] = true;
-        }
+    if (in_array($medewerker['id'], $actieveVerzorgers)) {
+        $medewerkers[$key]['checked'] = true;
     }
 }
 ?>
@@ -34,14 +81,12 @@ foreach ($medewerkers as $key => $medewerker) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="Stylesheet" href="../../assets/css/client/verzorgers.css">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" 
-          rel="stylesheet" 
-          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" 
-          crossorigin="anonymous">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" 
-          integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg==" 
-          crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="../../assets/vendor/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+        integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
     <title>Verzorgers van <?= $client['naam'] ?></title>
+    <link rel="icon" type="image/x-icon" href="../../assets/images/favicon.ico">
 </head>
 
 <body>
@@ -59,6 +104,12 @@ foreach ($medewerkers as $key => $medewerker) {
                         <?php echo $_SESSION['succes']; ?>
                     </div>
                 <?php unset($_SESSION['succes']);
+                } ?>
+                <?php if (isset($_SESSION['error'])) { ?>
+                    <div class="mb-3 alert alert-danger" role="alert">
+                        <?php echo $_SESSION['error']; ?>
+                    </div>
+                <?php unset($_SESSION['error']);
                 } ?>
                 <a href='../patiëntgegevens/patiëntgegevens.php?id=<?= $clientId ?>' class='mb-3 text-decoration-none text-primary fw-bold'><i class='fa-xs fa-solid fa-arrow-left'></i> Teruggaan</a>
                 <h3>Verzorgers van <?= $client['naam'] ?></h3>
@@ -93,9 +144,6 @@ foreach ($medewerkers as $key => $medewerker) {
             </div>
         </div>
     </div>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" 
-            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" 
-            crossorigin="anonymous"></script> 
 </body>
 
 </html>

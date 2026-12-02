@@ -1,227 +1,29 @@
 <?php
-session_start();
-include '../../includes/auth.php';
-require '../../database/DatabaseConnection.php';
-require_once '../../models/autoload.php';
+include_once '../../models/autoload.php';
+Auth::requireLogin();
 
 $Main = new Main();
-$db = DatabaseConnection::getConn();
 
-$antwoorden = $Main->getPatternAnswers($_SESSION['clientId'], 6);
-$boolArrayObservatie = isset($antwoorden['observatie'])
-    ? str_split($antwoorden['observatie'])
-    : array_fill(0, 12, 0);
+$clientId = $_SESSION['clientId'];
+$antwoorden = $Main->getAnswers($clientId, 6);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['navbutton'])) {
 
-    $moeilijk_horen = intval($_POST['moeilijk_horen'] ?? 0);
-    $hoort_stemmen = intval($_POST['hoort_stemmen'] ?? 0);
-    $hoort_stemmen_wat = trim($_POST['hoort_stemmen_wat']) ?? "";
-    $moeite_met_zien = intval($_POST['moeite_met_zien'] ?? 0);
-    $ziet_dingen = intval($_POST['ziet_dingen'] ?? 0);
-    $ziet_dingen_wat = trim($_POST['ziet_dingen_wat']) ?? "";
-    $ruikt_iets_onverklaarbaar = intval($_POST['ruikt_iets_onverklaarbaar'] ?? 0);
-    $ruikt_iets_onverklaarbaar_wat = trim($_POST['ruikt_iets_onverklaarbaar_wat']) ?? "";
-    $verandering_denken = intval($_POST['verandering_denken'] ?? 0);
-    $moeite_spreken = intval($_POST['moeite_spreken'] ?? 0);
-    $taal_thuis = trim($_POST['taal_thuis']) ?? "";
-    $verandering_concentratievermogen = intval($_POST['verandering_concentratievermogen'] ?? 0);
-    $moeilijker_beslissen = intval($_POST['moeilijker_beslissen'] ?? 0);
-    $verandering_geheugen = intval($_POST['verandering_geheugen'] ?? 0);
-    $verandering_orientatie = intval($_POST['verandering_orientatie'] ?? 0);
-    $invloed_medicatie = intval($_POST['invloed_medicatie'] ?? 0);
-    $invloed_medicatie_welke = trim($_POST['invloed_medicatie_welke']) ?? "";
-    $gebruikt_middelen = intval($_POST['gebruikt_middelen'] ?? 0);
-    $gebruikt_middelen_softdrugs = intval($_POST['gebruikt_middelen_softdrugs'] ?? 0);
-    $gebruikt_middelen_softdrugs_welke = trim($_POST['gebruikt_middelen_softdrugs_welke']) ?? "";
-    $gebruikt_middelen_harddrugs = intval($_POST['gebruikt_middelen_harddrugs'] ?? 0);
-    $gebruikt_middelen_harddrugs_welke = trim($_POST['gebruikt_middelen_harddrugs_welke']) ?? "";
-    $gebruikt_middelen_alcohol = intval($_POST['gebruikt_middelen_alcohol'] ?? 0);
-    $gebruikt_middelen_alcohol_welke = trim($_POST['gebruikt_middelen_alcohol_welke']) ?? "";
-    $gebruikt_middelen_anders = intval($_POST['gebruikt_middelen_anders'] ?? 0);
-    $gebruikt_middelen_anders_welke = trim($_POST['gebruikt_middelen_anders_welke']) ?? "";
-    $pijnklachten = intval($_POST['pijnklachten'] ?? 0);
-    $pijnklachten_waar_wanneer_soort = trim($_POST['pijnklachten_waar_wanneer_soort']) ?? "";
-    $pijnklachten_tegengaan_pijn = trim($_POST['pijnklachten_tegengaan_pijn']) ?? "";
-    $pijnklachten_preventie = trim($_POST['pijnklachten_preventie']) ?? "";
+    PatroonModel::saveAnswers(
+        (int)$_SESSION['clientId'],
+        (int)$_SESSION['loggedin_id'],
+        6,
+        $_POST
+    );
 
-    $observatieArray = [];
-    for ($i = 1; $i <= 12; $i++) {
-        $observatieArray[] = isset($_POST["observatie$i"]) && $_POST["observatie$i"] == 1 ? "1" : "0";
-    }
-    $observatie = implode("", $observatieArray);
-
-    $medewerkerId = $_SESSION['loggedin_id'];
-
-    try {
-        $stmt = $db->prepare("
-            SELECT vl.id 
-            FROM vragenlijst vl 
-            JOIN verzorgerregel vr ON vr.id = vl.verzorgerregelid
-            WHERE vr.clientid = ?
-        ");
-        $stmt->bind_param("i", $_SESSION['clientId']);
-        $stmt->execute();
-        $row = $stmt->get_result()->fetch_assoc();
-
-        $vragenlijstId = $Main->getVragenlijstId($_SESSION['clientId'], $_SESSION['loggedin_id']);
-
-        if (!empty($antwoorden['vragenlijstid'])) {
-            $stmt = $db->prepare("
-                UPDATE patroon06cognitiewaarneming
-                SET 
-                    moeilijk_horen=?,
-                    hoort_stemmen=?,
-                    hoort_stemmen_wat=?,
-                    moeite_met_zien=?,
-                    ziet_dingen=?,
-                    ziet_dingen_wat=?,
-                    ruikt_iets_onverklaarbaar=?,
-                    ruikt_iets_onverklaarbaar_wat=?,
-                    verandering_denken=?,
-                    moeite_spreken=?,
-                    taal_thuis=?,
-                    verandering_concentratievermogen=?,
-                    moeilijker_beslissen=?,
-                    verandering_geheugen=?,
-                    verandering_orientatie=?,
-                    invloed_medicatie=?,
-                    invloed_medicatie_welke=?,
-                    gebruikt_middelen=?,
-                    gebruikt_middelen_softdrugs=?,
-                    gebruikt_middelen_softdrugs_welke=?,
-                    gebruikt_middelen_harddrugs=?,
-                    gebruikt_middelen_harddrugs_welke=?,
-                    gebruikt_middelen_alcohol=?,
-                    gebruikt_middelen_alcohol_welke=?,
-                    gebruikt_middelen_anders=?,
-                    gebruikt_middelen_anders_welke=?,
-                    pijnklachten=?,
-                    pijnklachten_waar_wanneer_soort=?,
-                    pijnklachten_tegengaan_pijn=?,
-                    pijnklachten_preventie=?,
-                    observatie=?
-                WHERE vragenlijstid=?
-            ");
-            $stmt->bind_param(
-                "iissssisiisiiiiisissssissssssssi",
-                $moeilijk_horen,
-                $hoort_stemmen,
-                $hoort_stemmen_wat,
-                $moeite_met_zien,
-                $ziet_dingen,
-                $ziet_dingen_wat,
-                $ruikt_iets_onverklaarbaar,
-                $ruikt_iets_onverklaarbaar_wat,
-                $verandering_denken,
-                $moeite_spreken,
-                $taal_thuis,
-                $verandering_concentratievermogen,
-                $moeilijker_beslissen,
-                $verandering_geheugen,
-                $verandering_orientatie,
-                $invloed_medicatie,
-                $invloed_medicatie_welke,
-                $gebruikt_middelen,
-                $gebruikt_middelen_softdrugs,
-                $gebruikt_middelen_softdrugs_welke,
-                $gebruikt_middelen_harddrugs,
-                $gebruikt_middelen_harddrugs_welke,
-                $gebruikt_middelen_alcohol,
-                $gebruikt_middelen_alcohol_welke,
-                $gebruikt_middelen_anders,
-                $gebruikt_middelen_anders_welke,
-                $pijnklachten,
-                $pijnklachten_waar_wanneer_soort,
-                $pijnklachten_tegengaan_pijn,
-                $pijnklachten_preventie,
-                $observatie,
-                $vragenlijstId
-            );
-        } else {
-            $stmt = $db->prepare("
-                INSERT INTO patroon06cognitiewaarneming (
-                    vragenlijstid,
-                    moeilijk_horen,
-                    hoort_stemmen,
-                    hoort_stemmen_wat,
-                    moeite_met_zien,
-                    ziet_dingen,
-                    ziet_dingen_wat,
-                    ruikt_iets_onverklaarbaar,
-                    ruikt_iets_onverklaarbaar_wat,
-                    verandering_denken,
-                    moeite_spreken,
-                    taal_thuis,
-                    verandering_concentratievermogen,
-                    moeilijker_beslissen,
-                    verandering_geheugen,
-                    verandering_orientatie,
-                    invloed_medicatie,
-                    invloed_medicatie_welke,
-                    gebruikt_middelen,
-                    gebruikt_middelen_softdrugs,
-                    gebruikt_middelen_softdrugs_welke,
-                    gebruikt_middelen_harddrugs,
-                    gebruikt_middelen_harddrugs_welke,
-                    gebruikt_middelen_alcohol,
-                    gebruikt_middelen_alcohol_welke,
-                    gebruikt_middelen_anders,
-                    gebruikt_middelen_anders_welke,
-                    pijnklachten,
-                    pijnklachten_waar_wanneer_soort,
-                    pijnklachten_tegengaan_pijn,
-                    pijnklachten_preventie,
-                    observatie
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            ");
-            $stmt->bind_param(
-                "iissssissisiiiiisissssissssssssi",
-                $vragenlijstId,
-                $moeilijk_horen,
-                $hoort_stemmen,
-                $hoort_stemmen_wat,
-                $moeite_met_zien,
-                $ziet_dingen,
-                $ziet_dingen_wat,
-                $ruikt_iets_onverklaarbaar,
-                $ruikt_iets_onverklaarbaar_wat,
-                $verandering_denken,
-                $moeite_spreken,
-                $taal_thuis,
-                $verandering_concentratievermogen,
-                $moeilijker_beslissen,
-                $verandering_geheugen,
-                $verandering_orientatie,
-                $invloed_medicatie,
-                $invloed_medicatie_welke,
-                $gebruikt_middelen,
-                $gebruikt_middelen_softdrugs,
-                $gebruikt_middelen_softdrugs_welke,
-                $gebruikt_middelen_harddrugs,
-                $gebruikt_middelen_harddrugs_welke,
-                $gebruikt_middelen_alcohol,
-                $gebruikt_middelen_alcohol_welke,
-                $gebruikt_middelen_anders,
-                $gebruikt_middelen_anders_welke,
-                $pijnklachten,
-                $pijnklachten_waar_wanneer_soort,
-                $pijnklachten_tegengaan_pijn,
-                $pijnklachten_preventie,
-                $observatie
-            );
-        }
-
-        $stmt->execute();
-
-        if ($_POST['navbutton'] === "next") {
+    // Navigation
+    switch ($_POST['navbutton']) {
+        case 'next':
             header("Location: patroon07.php");
-        } else {
+            exit;
+        case 'prev':
             header("Location: patroon05.php");
-        }
-        exit;
-    } catch (Exception $e) {
-        echo "Fout bij opslaan: " . $e->getMessage();
+            exit;
     }
 }
 
@@ -238,12 +40,13 @@ function e($v)
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Anamnese — Cognitie- en waarnemingspatroon</title>
     <link rel="stylesheet" href="../../assets/css/client/patronen.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="../../assets/vendor/bootstrap/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <link rel="icon" type="image/x-icon" href="../../assets/images/favicon.ico">
 </head>
 
 <body style="overflow: hidden;">
-    <form method="POST">
+    <form method="POST" data-client-id="<?= htmlspecialchars((string)($_SESSION['clientId'] ?? '')) ?>">
         <div class="main">
             <?php
             include '../../includes/n-header.php';
@@ -260,12 +63,12 @@ function e($v)
                                     <div class="checkboxes">
                                         <p>
                                             <input type="radio" value="1" name="moeilijk_horen"
-                                                <?= isset($antwoorden['moeilijk_horen']) && $antwoorden['moeilijk_horen'] == 1 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isRadioChecked($antwoorden['moeilijk_horen'] ?? null, 1) ?>>
                                             <label>Ja</label>
                                         </p>
                                         <p>
                                             <input type="radio" value="0" name="moeilijk_horen"
-                                                <?= isset($antwoorden['moeilijk_horen']) && $antwoorden['moeilijk_horen'] == 0 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isRadioChecked($antwoorden['moeilijk_horen'] ?? null, 0) ?>>
                                             <label>Nee</label>
                                         </p>
                                     </div>
@@ -277,14 +80,14 @@ function e($v)
                                     <div class="checkboxes">
                                         <div class="question-answer">
                                             <input class="radio" type="radio" value="1" name="hoort_stemmen"
-                                                <?= isset($antwoorden['hoort_stemmen']) && $antwoorden['hoort_stemmen'] == 1 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isRadioChecked($antwoorden['hoort_stemmen'] ?? null, 1) ?>>
                                             <label>Ja</label>
                                             <textarea rows="1" cols="25" class="checkfield" name="hoort_stemmen_wat"
                                                 placeholder="wat hoort u?"><?= e($antwoorden['hoort_stemmen_wat'] ?? "") ?></textarea>
                                         </div>
                                         <p>
                                             <input type="radio" value="0" name="hoort_stemmen"
-                                                <?= isset($antwoorden['hoort_stemmen']) && $antwoorden['hoort_stemmen'] == 0 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isRadioChecked($antwoorden['hoort_stemmen'] ?? null, 0) ?>>
                                             <label>Nee</label>
                                         </p>
                                     </div>
@@ -295,12 +98,12 @@ function e($v)
                                     <div class="checkboxes">
                                         <p>
                                             <input type="radio" value="1" name="moeite_met_zien"
-                                                <?= isset($antwoorden['moeite_met_zien']) && $antwoorden['moeite_met_zien'] == 1 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isRadioChecked($antwoorden['moeite_met_zien'] ?? null, 1) ?>>
                                             <label>Ja</label>
                                         </p>
                                         <p>
                                             <input type="radio" value="0" name="moeite_met_zien"
-                                                <?= isset($antwoorden['moeite_met_zien']) && $antwoorden['moeite_met_zien'] == 0 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isRadioChecked($antwoorden['moeite_met_zien'] ?? null, 0) ?>>
                                             <label>Nee</label>
                                         </p>
                                     </div>
@@ -312,14 +115,14 @@ function e($v)
                                     <div class="checkboxes">
                                         <div class="question-answer">
                                             <input class="radio" type="radio" value="1" name="ziet_dingen"
-                                                <?= isset($antwoorden['ziet_dingen']) && $antwoorden['ziet_dingen'] == 1 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isRadioChecked($antwoorden['ziet_dingen'] ?? null, 1) ?>>
                                             <label>Ja</label>
                                             <textarea rows="1" cols="25" class="checkfield" name="ziet_dingen_wat"
                                                 placeholder="wat ziet u?"><?= e($antwoorden['ziet_dingen_wat'] ?? "") ?></textarea>
                                         </div>
                                         <p>
                                             <input type="radio" value="0" name="ziet_dingen"
-                                                <?= isset($antwoorden['ziet_dingen']) && $antwoorden['ziet_dingen'] == 0 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isRadioChecked($antwoorden['ziet_dingen'] ?? null, 0) ?>>
                                             <label>Nee</label>
                                         </p>
                                     </div>
@@ -331,7 +134,7 @@ function e($v)
                                     <div class="checkboxes">
                                         <div class="question-answer">
                                             <input class="radio" type="radio" value="1" name="ruikt_iets_onverklaarbaar"
-                                                <?= isset($antwoorden['ruikt_iets_onverklaarbaar']) && $antwoorden['ruikt_iets_onverklaarbaar'] == 1 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isRadioChecked($antwoorden['ruikt_iets_onverklaarbaar'] ?? null, 1) ?>>
                                             <label>Ja</label>
                                             <textarea rows="1" cols="25" class="checkfield"
                                                 name="ruikt_iets_onverklaarbaar_wat"
@@ -339,7 +142,7 @@ function e($v)
                                         </div>
                                         <p>
                                             <input type="radio" value="0" name="ruikt_iets_onverklaarbaar"
-                                                <?= isset($antwoorden['ruikt_iets_onverklaarbaar']) && $antwoorden['ruikt_iets_onverklaarbaar'] == 0 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isRadioChecked($antwoorden['ruikt_iets_onverklaarbaar'] ?? null, 0) ?>>
                                             <label>Nee</label>
                                         </p>
                                     </div>
@@ -350,12 +153,12 @@ function e($v)
                                     <div class="checkboxes">
                                         <p>
                                             <input type="radio" value="1" name="verandering_denken"
-                                                <?= isset($antwoorden['verandering_denken']) && $antwoorden['verandering_denken'] == 1 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isRadioChecked($antwoorden['verandering_denken'] ?? null, 1) ?>>
                                             <label>Ja</label>
                                         </p>
                                         <p>
                                             <input type="radio" value="0" name="verandering_denken"
-                                                <?= isset($antwoorden['verandering_denken']) && $antwoorden['verandering_denken'] == 0 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isRadioChecked($antwoorden['verandering_denken'] ?? null, 0) ?>>
                                             <label>Nee</label>
                                         </p>
                                     </div>
@@ -366,12 +169,12 @@ function e($v)
                                     <div class="checkboxes">
                                         <p>
                                             <input type="radio" value="1" name="moeite_spreken"
-                                                <?= isset($antwoorden['moeite_spreken']) && $antwoorden['moeite_spreken'] == 1 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isRadioChecked($antwoorden['moeite_spreken'] ?? null, 1) ?>>
                                             <label>Ja</label>
                                         </p>
                                         <p>
                                             <input type="radio" value="0" name="moeite_spreken"
-                                                <?= isset($antwoorden['moeite_spreken']) && $antwoorden['moeite_spreken'] == 0 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isRadioChecked($antwoorden['moeite_spreken'] ?? null, 0) ?>>
                                             <label>Nee</label>
                                         </p>
                                     </div>
@@ -389,12 +192,12 @@ function e($v)
                                     <div class="checkboxes">
                                         <p>
                                             <input type="radio" value="1" name="verandering_concentratievermogen"
-                                                <?= isset($antwoorden['verandering_concentratievermogen']) && $antwoorden['verandering_concentratievermogen'] == 1 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isRadioChecked($antwoorden['verandering_concentratievermogen'] ?? null, 1) ?>>
                                             <label>Ja</label>
                                         </p>
                                         <p>
                                             <input type="radio" value="0" name="verandering_concentratievermogen"
-                                                <?= isset($antwoorden['verandering_concentratievermogen']) && $antwoorden['verandering_concentratievermogen'] == 0 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isRadioChecked($antwoorden['verandering_concentratievermogen'] ?? null, 0) ?>>
                                             <label>Nee</label>
                                         </p>
                                     </div>
@@ -405,12 +208,12 @@ function e($v)
                                     <div class="checkboxes">
                                         <p>
                                             <input type="radio" value="1" name="moeilijker_beslissen"
-                                                <?= isset($antwoorden['moeilijker_beslissen']) && $antwoorden['moeilijker_beslissen'] == 1 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isRadioChecked($antwoorden['moeilijker_beslissen'] ?? null, 1) ?>>
                                             <label>Ja</label>
                                         </p>
                                         <p>
                                             <input type="radio" value="0" name="moeilijker_beslissen"
-                                                <?= isset($antwoorden['moeilijker_beslissen']) && $antwoorden['moeilijker_beslissen'] == 0 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isRadioChecked($antwoorden['moeilijker_beslissen'] ?? null, 0) ?>>
                                             <label>Nee</label>
                                         </p>
                                     </div>
@@ -421,12 +224,12 @@ function e($v)
                                     <div class="checkboxes">
                                         <p>
                                             <input type="radio" value="1" name="verandering_geheugen"
-                                                <?= isset($antwoorden['verandering_geheugen']) && $antwoorden['verandering_geheugen'] == 1 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isRadioChecked($antwoorden['verandering_geheugen'] ?? null, 1) ?>>
                                             <label>Ja</label>
                                         </p>
                                         <p>
                                             <input type="radio" value="0" name="verandering_geheugen"
-                                                <?= isset($antwoorden['verandering_geheugen']) && $antwoorden['verandering_geheugen'] == 0 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isRadioChecked($antwoorden['verandering_geheugen'] ?? null, 0) ?>>
                                             <label>Nee</label>
                                         </p>
                                     </div>
@@ -437,12 +240,12 @@ function e($v)
                                     <div class="checkboxes">
                                         <p>
                                             <input type="radio" value="1" name="verandering_orientatie"
-                                                <?= isset($antwoorden['verandering_orientatie']) && $antwoorden['verandering_orientatie'] == 1 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isRadioChecked($antwoorden['verandering_orientatie'] ?? null, 1) ?>>
                                             <label>Ja</label>
                                         </p>
                                         <p>
                                             <input type="radio" value="0" name="verandering_orientatie"
-                                                <?= isset($antwoorden['verandering_orientatie']) && $antwoorden['verandering_orientatie'] == 0 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isRadioChecked($antwoorden['verandering_orientatie'] ?? null, 0) ?>>
                                             <label>Nee</label>
                                         </p>
                                     </div>
@@ -454,14 +257,14 @@ function e($v)
                                     <div class="checkboxes">
                                         <div class="question-answer">
                                             <input class="radio" type="radio" value="1" name="invloed_medicatie"
-                                                <?= isset($antwoorden['invloed_medicatie']) && $antwoorden['invloed_medicatie'] == 1 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isRadioChecked($antwoorden['invloed_medicatie'] ?? null, 1) ?>>
                                             <label>Ja</label>
                                             <textarea rows="1" cols="25" class="checkfield" name="invloed_medicatie_welke"
                                                 placeholder="welke?"><?= e($antwoorden['invloed_medicatie_welke'] ?? "") ?></textarea>
                                         </div>
                                         <p>
                                             <input type="radio" value="0" name="invloed_medicatie"
-                                                <?= isset($antwoorden['invloed_medicatie']) && $antwoorden['invloed_medicatie'] == 0 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isRadioChecked($antwoorden['invloed_medicatie'] ?? null, 0) ?>>
                                             <label>Nee</label>
                                         </p>
                                     </div>
@@ -472,7 +275,7 @@ function e($v)
                                     <div class="checkboxes">
                                         <div class="question-answer">
                                             <input class="radio" type="radio" value="1" name="gebruikt_middelen"
-                                                <?= isset($antwoorden['gebruikt_middelen']) && $antwoorden['gebruikt_middelen'] == 1 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isRadioChecked($antwoorden['gebruikt_middelen'] ?? null, 1) ?>>
                                             <label>Ja</label>
                                             <div class="checkfield">
                                                 <div class="question">
@@ -518,7 +321,7 @@ function e($v)
                                         </div>
                                         <p>
                                             <input type="radio" value="0" name="gebruikt_middelen"
-                                                <?= isset($antwoorden['gebruikt_middelen']) && $antwoorden['gebruikt_middelen'] == 0 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isRadioChecked($antwoorden['gebruikt_middelen'] ?? null, 0) ?>>
                                             <label>Nee</label>
                                         </p>
                                     </div>
@@ -529,12 +332,12 @@ function e($v)
                                     <div class="checkboxes">
                                         <p>
                                             <input type="radio" value="1" name="pijnklachten"
-                                                <?= isset($antwoorden['pijnklachten']) && $antwoorden['pijnklachten'] == 1 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isRadioChecked($antwoorden['pijnklachten'] ?? null, 1) ?>>
                                             <label>Ja</label>
                                         </p>
                                         <p>
                                             <input type="radio" value="0" name="pijnklachten"
-                                                <?= isset($antwoorden['pijnklachten']) && $antwoorden['pijnklachten'] == 0 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isRadioChecked($antwoorden['pijnklachten'] ?? null, 0) ?>>
                                             <label>Nee</label>
                                         </p>
                                     </div>
@@ -562,73 +365,73 @@ function e($v)
                                     <h2>Verpleegkundige observatie bij dit patroon</h2>
                                     <div class="question">
                                         <div class="observe"><input type="checkbox" value="1" name="observatie1"
-                                                <?= isset($boolArrayObservatie[0]) && $boolArrayObservatie[0] == 1 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isChecked($antwoorden['observatie'], 0) ?>>
                                             <p>Wijziging in de waarneming</p>
                                         </div>
                                     </div>
                                     <div class="question">
                                         <div class="observe"><input type="checkbox" value="1" name="observatie2"
-                                                <?= isset($boolArrayObservatie[1]) && $boolArrayObservatie[1] == 1 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isChecked($antwoorden['observatie'], 1) ?>>
                                             <p>Verstoord denken</p>
                                         </div>
                                     </div>
                                     <div class="question">
                                         <div class="observe"><input type="checkbox" value="1" name="observatie3"
-                                                <?= isset($boolArrayObservatie[2]) && $boolArrayObservatie[2] == 1 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isChecked($antwoorden['observatie'], 2) ?>>
                                             <p>Kennistekort</p>
                                         </div>
                                     </div>
                                     <div class="question">
                                         <div class="observe"><input type="checkbox" value="1" name="observatie4"
-                                                <?= isset($boolArrayObservatie[3]) && $boolArrayObservatie[3] == 1 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isChecked($antwoorden['observatie'], 3) ?>>
                                             <p>Dreigend cognitietekort</p>
                                         </div>
                                     </div>
                                     <div class="question">
                                         <div class="observe"><input type="checkbox" value="1" name="observatie5"
-                                                <?= isset($boolArrayObservatie[4]) && $boolArrayObservatie[4] == 1 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isChecked($antwoorden['observatie'], 4) ?>>
                                             <p>Beslisconflict</p>
                                         </div>
                                     </div>
                                     <div class="question">
                                         <div class="observe"><input type="checkbox" value="1" name="observatie6"
-                                                <?= isset($boolArrayObservatie[5]) && $boolArrayObservatie[5] == 1 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isChecked($antwoorden['observatie'], 5) ?>>
                                             <p>Achterdocht</p>
                                         </div>
                                     </div>
                                     <div class="question">
                                         <div class="observe"><input type="checkbox" value="1" name="observatie7"
-                                                <?= isset($boolArrayObservatie[6]) && $boolArrayObservatie[6] == 1 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isChecked($antwoorden['observatie'], 6) ?>>
                                             <p>Acute verwardheid</p>
                                         </div>
                                     </div>
                                     <div class="question">
                                         <div class="observe"><input type="checkbox" value="1" name="observatie8"
-                                                <?= isset($boolArrayObservatie[7]) && $boolArrayObservatie[7] == 1 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isChecked($antwoorden['observatie'], 7) ?>>
                                             <p>Pijn (specificeer type en locatie)</p>
                                         </div>
                                     </div>
                                     <div class="question">
                                         <div class="observe"><input type="checkbox" value="1" name="observatie9"
-                                                <?= isset($boolArrayObservatie[8]) && $boolArrayObservatie[8] == 1 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isChecked($antwoorden['observatie'], 8) ?>>
                                             <p>Chronische pijn (specificeer type en locatie)</p>
                                         </div>
                                     </div>
                                     <div class="question">
                                         <div class="observe"><input type="checkbox" value="1" name="observatie10"
-                                                <?= isset($boolArrayObservatie[9]) && $boolArrayObservatie[9] == 1 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isChecked($antwoorden['observatie'], 9) ?>>
                                             <p>Middelenmisbruik:</p>
                                         </div>
                                     </div>
                                     <div class="question">
                                         <div class="observe"><input type="checkbox" value="1" name="observatie11"
-                                                <?= isset($boolArrayObservatie[10]) && $boolArrayObservatie[10] == 1 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isChecked($antwoorden['observatie'], 10) ?>>
                                             <p>Alcohol</p>
                                         </div>
                                     </div>
                                     <div class="question">
                                         <div class="observe"><input type="checkbox" value="1" name="observatie12"
-                                                <?= isset($boolArrayObservatie[11]) && $boolArrayObservatie[11] == 1 ? "checked" : "" ?>>
+                                                <?= PatroonModel::isChecked($antwoorden['observatie'], 11) ?>>
                                             <p>Drugs</p>
                                         </div>
                                     </div>
@@ -649,7 +452,7 @@ function e($v)
         </div>
     </form>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/form-autosave.js"></script>
 </body>
 
 </html>

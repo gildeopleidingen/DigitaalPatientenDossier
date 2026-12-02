@@ -9,12 +9,12 @@ if (!isset($_SESSION['loggedin_id'])) {
     $isAdmin = $_SESSION['isAdmin'];
 }
 if($isAdmin === false){
-    $result = DatabaseConnection::getConn()->prepare("SELECT clientid FROM verzorgerregel WHERE medewerkerid = ?");
+    $result = DatabaseConnection::getConn()->prepare("SELECT clientid FROM verzorgerregel WHERE medewerkerid = ? AND is_deleted = 0");
     $result->bind_param("i", $medewerkerId);
     $result->execute();
     $links = $result->get_result()->fetch_all();
 } else{
-    $result = DatabaseConnection::getConn()->prepare("SELECT * FROM medewerker");
+    $result = DatabaseConnection::getConn()->prepare("SELECT * FROM medewerker WHERE is_deleted = 0");
     $result->execute();
     $links = $result->get_result()->fetch_all();
 }
@@ -33,7 +33,7 @@ if($isAdmin === false){
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard</title>
     <link rel="stylesheet" href="assets/css/dashboard.css">
-    <link rel="stylesheet" href="assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="assets/vendor/bootstrap/css/bootstrap.min.css">
     <link rel="icon" type="image/x-icon" href="assets/images/favicon.ico">
 </head>
 
@@ -73,13 +73,21 @@ if($isAdmin === false){
                 <?php
                         }
                         
-                       $client = DatabaseConnection::getConn()->query("SELECT id, naam, foto FROM client WHERE id=$link[0]")->fetch_array();
-
                         if ($isAdmin === true) {
-                            $admin = DatabaseConnection::getConn()->query("SELECT id, naam, foto FROM medewerker WHERE id=$link[0]")->fetch_array();
+                            $adminId = (int)$link[0];
+                            $admin = DatabaseConnection::getConn()->query("SELECT id, naam, foto FROM medewerker WHERE id = $adminId AND is_deleted = 0")->fetch_array();
+                            if (!$admin) {
+                                continue;
+                            }
+                        } else {
+                            $clientId = (int)$link[0];
+                            $client = DatabaseConnection::getConn()->query("SELECT id, naam, foto FROM client WHERE id = $clientId AND is_deleted = 0")->fetch_array();
+                            if (!$client) {
+                                continue;
+                            }
                         }
 
-                        if ($client[2] == null && $isAdmin === false) {
+                        if ($isAdmin === false && $client[2] == null) {
                             
                             echo '<div class="col-lg-3 col-md-6 col-sm-12 mb-3">
                                 <a href="client/overzicht/overzicht.php?id='.$client[0].'" class="card border-0 rounded-0 shadow-sm text-decoration-none">
@@ -100,9 +108,12 @@ if($isAdmin === false){
                         echo '<div class="col-lg-3 col-md-6 col-sm-12 mb-3">';
 
                         if ($isAdmin === true) {
-                        
+                            $imgHtml = !empty($admin[2])
+                                ? '<img src="data:image/jpeg;base64,' . base64_encode($admin[2]) . '" class="card-img-top" style="height: 200px; object-fit: cover;" alt="...">'
+                                : '<svg class="bd-placeholder-img card-img-top" width="100%" height="200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Placeholder: Image cap" preserveAspectRatio="xMidYMid slice" focusable="false"><title>Placeholder</title><rect width="100%" height="100%" fill="#868e96"></rect><text x="50%" y="50%" text-anchor="middle" fill="#dee2e6" dy=".3em">Geen foto beschikbaar</text></svg>';
+
                             echo '<a href="medewerker/overzicht/overzicht.php?id='.$admin[0].'" class="card border-0 rounded-0 shadow-sm text-decoration-none">
-                                    <img src="data:image/jpeg;base64,' . base64_encode($admin[2]) . '" class="card-img-top" style="height: 200px; object-fit: cover;" alt="...">
+                                    ' . $imgHtml . '
                                     <div class="card-body">
                                         <h5 class="card-title">'.$admin[1].'</h5>
                                     </div>

@@ -85,14 +85,12 @@ foreach ($metingen[1] as $meting) {
         content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>Metingen</title>
+    <link rel="icon" type="image/x-icon" href="../../assets/images/favicon.ico">
     <link rel="stylesheet" href="../../assets/css/client/metingen.css">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" 
-          rel="stylesheet" 
-          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" 
-          crossorigin="anonymous">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" 
-          integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg==" 
-          crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="../../assets/vendor/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+        integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
 </head>
 
 <body>
@@ -105,11 +103,12 @@ foreach ($metingen[1] as $meting) {
         ?>
         <div class="content">
             <div class="mt-4 mb-3 bg-white p-3" style="height: 96%; overflow: auto;">
-                <?php if(isset($_SESSION['succes'])){ ?>
-                <div class="mb-3 alert alert-success" role="alert">
-                    <?php echo $_SESSION['succes']; ?>
-                </div>
-                <?php unset($_SESSION['succes']); } ?>
+                <?php if (isset($_SESSION['succes'])) { ?>
+                    <div class="mb-3 alert alert-success" role="alert">
+                        <?php echo $_SESSION['succes']; ?>
+                    </div>
+                <?php unset($_SESSION['succes']);
+                } ?>
                 <p class="card-text">
                 <div>
                     <?php echo '<a href="metingen-invullen.php"><button type="button" class="btn btn-primary mb-3">Metingen invullen</button></a>'; ?>
@@ -294,11 +293,11 @@ foreach ($metingen[1] as $meting) {
                             </tr>
                             <tr>
                                 <th>
-                                <?php 
-                                foreach ($metingtijden as $meting) {
-                                    echo "<td class='text-center'><a href='meting.php?m=".$meting['id']."' class='text-decoration-none'><i class='fa-solid fa-pen-to-square'></i></a></td>";
-                                }
-                                ?>
+                                    <?php
+                                    foreach ($metingtijden as $meting) {
+                                        echo "<td class='text-center'><a href='meting.php?m=" . $meting['id'] . "' class='text-decoration-none'><i class='fa-solid fa-pen-to-square'></i></a></td>";
+                                    }
+                                    ?>
                                 </th>
                             </tr>
                         </table>
@@ -306,9 +305,6 @@ foreach ($metingen[1] as $meting) {
                 </form>
             </div>
         </div>
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" 
-            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" 
-            crossorigin="anonymous"></script> 
 </body>
 
 </html>
