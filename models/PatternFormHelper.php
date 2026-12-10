@@ -75,9 +75,11 @@ class PatternFormHelper
     // 4. Complete pagina layout met header, sidebar en Vorige/Volgende knoppen
     public function renderLayout(string $title, string $patternTitle, string $contentHtml, string $prevUrl = '', string $nextUrl = '', ?string $alert = null): string
     {
+        $currentPage = (int)str_replace("patroon", "", basename($_SERVER['PHP_SELF'], ".php"));
         $patternButtons = '';
         for ($i = 1; $i <= 11; $i++) {
-            $patternButtons .= "<button name='navbutton' class='pattern-btn' type='submit' value='patroon$i'>$i</button>";
+            $active = ($i === $currentPage) ? ' active' : '';
+            $patternButtons .= "<button name='navbutton' class='pattern-btn$active' type='submit' value='patroon$i'>$i</button>";
             if (isset($_POST['navbutton'])) {
                 switch ($_POST['navbutton']) {
                     case "patroon$i":
@@ -88,6 +90,7 @@ class PatternFormHelper
                         }
                         exit;
                 }
+                
             }
         }
 

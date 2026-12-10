@@ -208,7 +208,8 @@ input[type="checkbox"], input[type="radio"] {
 }
 
 .pattern-btn:hover,
-.pattern-btn:active {
+.pattern-btn:active,
+.pattern-btn.active {
     color: #ffffff;
     background-color: #6c757d;
     border-color: #6c757d;
