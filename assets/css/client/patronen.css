@@ -156,3 +156,60 @@ input[type="checkbox"], input[type="radio"] {
     display: flex;
     justify-content: space-between;
 }
+
+.pattern-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.pattern-title {
+    margin: 0;
+    font-size: calc(1.275rem + 0.3vw);
+    font-weight: 500;
+    line-height: 1.2;
+    color: #0d6efd;
+}
+
+.pattern-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.575rem;
+}
+
+.pattern-nav-label {
+    font-size: 1.00625rem;
+    font-weight: 600;
+    color: #6c757d;
+}
+
+.pattern-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2875rem;
+}
+
+.pattern-btn {
+    padding: 0.2875rem 0.575rem;
+    font-size: 1.00625rem;
+    font-weight: 400;
+    line-height: 1.5;
+    color: #6c757d;
+    background-color: transparent;
+    border: 1px solid #6c757d;
+    border-radius: 0.2875rem;
+    cursor: pointer;
+    transition: color 0.25s ease-in-out, background-color 0.3s ease-in-out, border-color 0.3s ease-in-out;
+}
+
+.pattern-btn:hover,
+.pattern-btn:active {
+    color: #ffffff;
+    background-color: #6c757d;
+    border-color: #6c757d;
+}

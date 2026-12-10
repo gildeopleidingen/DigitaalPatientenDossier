@@ -75,14 +75,28 @@ class PatternFormHelper
     // 4. Complete pagina layout met header, sidebar en Vorige/Volgende knoppen
     public function renderLayout(string $title, string $patternTitle, string $contentHtml, string $prevUrl = '', string $nextUrl = '', ?string $alert = null): string
     {
+        $patternButtons = '';
+        for ($i = 1; $i <= 11; $i++) {
+            $patternButtons .= "<button name='navbutton' class='pattern-btn' type='submit' value='patroon$i'>$i</button>";
+            if (isset($_POST['navbutton'])) {
+                switch ($_POST['navbutton']) {
+                    case "patroon$i":
+                        if ($i < 10) {
+                            header("Location: patroon0$i.php");
+                        } else {
+                            header("Location: patroon$i.php");
+                        }
+                        exit;
+                }
+            }
+        }
+
         ob_start();
         include __DIR__ . '/../includes/n-header.php';
         $header = ob_get_clean();
-
         ob_start();
         include __DIR__ . '/../includes/n-sidebar.php';
         $sidebar = ob_get_clean();
-
         $alertBox = $alert ? "<div class='alert alert-danger mb-3'>$alert</div>" : "";
         $showPrev  = $prevUrl ? "<button name='navbutton' class='btn btn-secondary' type='submit' value='prev'>Vorige</button>" : "";
         $showNext  = $nextUrl ? "<button name='navbutton' class='btn btn-secondary' type='submit' value='next'>Volgende</button>" : "";
@@ -101,14 +115,21 @@ class PatternFormHelper
 </head>
 <body style='overflow: hidden;'>
     <form method='POST' data-client-id='$clientId'>
-        <div class='main'>
-            $header
+    <div class='main'>
+            $header 
             $sidebar
             <div class='mt-5 pt-5 content'>
                 <div class='mt-4 mb-3 bg-white p-3' style='height: 90%; overflow: auto;'>
                     $alertBox
                     <div class='form-content'>
-                        <div class='h4 text-primary'>$patternTitle</div>
+                        <div class='pattern-header'>
+                            <div class='pattern-title'>$patternTitle</div>
+                            <div class='pattern-nav'>
+                                <span class='pattern-nav-label'>Snel naar patroon:</span>
+                                <div class='pattern-buttons'>$patternButtons</div>
+                            </div>
+                        </div>
+
                         <div class='form'>
                             <div class='questionnaire'>$contentHtml</div>
                         </div>
@@ -121,5 +142,6 @@ class PatternFormHelper
     <script src='../../assets/js/form-autosave.js'></script>
 </body>
 </html>";
+
     }
 }
