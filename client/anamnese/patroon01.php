@@ -17,16 +17,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['navbutton'])) {
         1,
         $_POST
     );
-
-    // Navigation
-    switch ($_POST['navbutton']) {
-        case 'next':
-            header("Location: patroon02.php");
-            exit;
-        case 'prev':
-            header("Location: patroon11.php");
-            exit;
-    }
 }
 
   $observatieLijst = [
@@ -62,6 +52,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['navbutton'])) {
       "Anamnese – Patroon 1",
       "1. Patroon van gezondheidsbeleving en -instandhouding",
       $content,
-      "patroon11.php",
-      "patroon02.php"
+
 );

@@ -73,8 +73,8 @@ class PatternFormHelper
     }
 
     // 4. Complete pagina layout met header, sidebar en Vorige/Volgende knoppen
-    public function renderLayout(string $title, string $patternTitle, string $contentHtml, string $prevUrl = '', string $nextUrl = '', ?string $alert = null): string
-    {
+    public function renderLayout(string $title, string $patternTitle, string $contentHtml, ?string $alert = null): string
+    {   
         $currentPage = (int)str_replace("patroon", "", basename($_SERVER['PHP_SELF'], ".php"));
         $patternButtons = '';
         for ($i = 1; $i <= 11; $i++) {
@@ -90,7 +90,28 @@ class PatternFormHelper
                         }
                         exit;
                 }
-                
+            }
+        }
+
+        if (isset($_POST['navbutton'])) {
+            switch ($_POST['navbutton']) {
+                case "prev":
+                    $e = ($currentPage <= 1) ? 11 : $currentPage - 1;
+                    if ($e < 10) {
+                        header("Location: patroon0$e.php");
+                    } else {
+                        header("Location: patroon$e.php");
+                    }
+                    exit;
+
+                case "next":
+                    $e = ($currentPage >= 11) ? 1 : $currentPage + 1;
+                    if ($e < 10) {
+                        header("Location: patroon0$e.php");
+                    } else {
+                        header("Location: patroon$e.php");
+                    }
+                    exit;
             }
         }
 
@@ -101,8 +122,8 @@ class PatternFormHelper
         include __DIR__ . '/../includes/n-sidebar.php';
         $sidebar = ob_get_clean();
         $alertBox = $alert ? "<div class='alert alert-danger mb-3'>$alert</div>" : "";
-        $showPrev  = $prevUrl ? "<button name='navbutton' class='btn btn-secondary' type='submit' value='prev'>Vorige</button>" : "";
-        $showNext  = $nextUrl ? "<button name='navbutton' class='btn btn-secondary' type='submit' value='next'>Volgende</button>" : "";
+        $showPrev = "<button name='navbutton' class='btn btn-secondary' type='submit' value='prev'>Vorige</button>";
+        $showNext = "<button name='navbutton' class='btn btn-secondary' type='submit' value='next'>Volgende</button>";
         $clientId = htmlspecialchars((string)($_SESSION['clientId'] ?? ''));
 
         return "<!DOCTYPE html>

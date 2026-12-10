@@ -15,16 +15,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['navbutton'])) {
         3,
         $_POST
     );
-
-    // Navigation
-    switch ($_POST['navbutton']) {
-        case 'next':
-            header("Location: patroon04.php");
-            exit;
-        case 'prev':
-            header("Location: patroon02.php");
-            exit;
-    }
 }
 
 $observatieLijst = [
@@ -54,6 +44,4 @@ echo $form->renderLayout(
     "Anamnese — Uitscheidingspatroon",
     "3. Uitscheidingspatroon",
     $content,
-    "patroon02.php",
-    "patroon04.php"
 );
