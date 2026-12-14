@@ -113,12 +113,19 @@ input[type="number"] {
     display: flex;
     gap: 5px;
     align-items: center;
-
 }
 
 .checkboxes{
     display: flex;
+    align-items: center;
     gap: 20px;
+}
+
+.checkboxes p{
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin: 0;
 }
 
 .observation{
