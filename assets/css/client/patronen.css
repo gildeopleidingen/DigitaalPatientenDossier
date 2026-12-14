@@ -83,6 +83,13 @@ textarea {
     width: 100%;
 }
 
+.question > textarea {
+    height: 70px;
+    width: 600px;
+    max-width: 100%;
+    flex-shrink: 0;
+}
+
 .radio:checked ~ .checkfield {
     display: block;
 }
