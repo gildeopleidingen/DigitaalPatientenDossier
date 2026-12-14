@@ -76,21 +76,29 @@ class PatternFormHelper
     public function renderLayout(string $title, string $patternTitle, string $contentHtml, ?string $alert = null): string
     {   
         $currentPage = (int)str_replace("patroon", "", basename($_SERVER['PHP_SELF'], ".php"));
-        $patternButtons = '';
-        for ($i = 1; $i <= 11; $i++) {
-            $active = ($i === $currentPage) ? ' active' : '';
-            $patternButtons .= "<button name='navbutton' class='pattern-btn$active' type='submit' value='patroon$i'>$i</button>";
-            if (isset($_POST['navbutton'])) {
-                switch ($_POST['navbutton']) {
-                    case "patroon$i":
-                        if ($i < 10) {
-                            header("Location: patroon0$i.php");
-                        } else {
-                            header("Location: patroon$i.php");
-                        }
-                        exit;
-                }
+        $patternNames = [
+            1  => '1. Patroon van gezondheidsbeleving en -instandhouding',
+            2  => '2. Voedings- en stofwisselingspatroon',
+            3  => '3. Uitscheidingspatroon',
+            4  => '4. Activiteitenpatroon',
+            5  => '5. Slaap- en rustpatroon',
+            6  => '6. Cognitie- en waarnemingspatroon',
+            7  => '7. Zelfbelevingspatroon',
+            8  => '8. Rollen- en relatiepatroon',
+            9  => '9. Seksualiteits- en voortplantingspatroon',
+            10 => '10. Stressverwerkingspatroon (probleemhantering)',
+            11 => '11. Waarden- en levensbeschouwingspatroon',
+        ];
+        $patternOptions = '';
+        foreach ($patternNames as $i => $label) {
+            if (isset($_POST['navbutton']) && $_POST['navbutton'] === "patroon$i") {
+                $target = ($i < 10) ? "patroon0$i.php" : "patroon$i.php";
+                header("Location: $target");
+                exit;
             }
+            $selected = ($i === $currentPage) ? ' selected' : '';
+            $safeLabel = htmlspecialchars($label, ENT_QUOTES, 'UTF-8');
+            $patternOptions .= "<option value='patroon$i'$selected>$safeLabel</option>";
         }
 
         if (isset($_POST['navbutton'])) {
@@ -149,8 +157,8 @@ class PatternFormHelper
                         <div class='pattern-header'>
                             <div class='pattern-title'>$patternTitle</div>
                             <div class='pattern-nav'>
-                                <span class='pattern-nav-label'>Snel naar patroon:</span>
-                                <div class='pattern-buttons'>$patternButtons</div>
+                                <label class='pattern-nav-label' for='pattern-select'>Snel naar patroon:</label>
+                                <select id='pattern-select' name='navbutton' class='pattern-select' onchange='this.form.requestSubmit()'>$patternOptions</select>
                             </div>
                         </div>
 

@@ -180,6 +180,7 @@ input[type="checkbox"], input[type="radio"] {
     flex-wrap: wrap;
     align-items: center;
     gap: 0.575rem;
+    max-width: 100%;
 }
 
 .pattern-nav-label {
@@ -188,29 +189,50 @@ input[type="checkbox"], input[type="radio"] {
     color: #6c757d;
 }
 
-.pattern-buttons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.2875rem;
+.pattern-select,
+.pattern-select::picker(select) {
+    appearance: base-select;
 }
 
-.pattern-btn {
-    padding: 0.2875rem 0.575rem;
+.pattern-select {
+    font: inherit;
     font-size: 1.00625rem;
-    font-weight: 400;
-    line-height: 1.5;
+    line-height: 1.4;
+    padding: 0.2875rem 0.575rem;
     color: #6c757d;
-    background-color: transparent;
+    background-color: #ffffff;
     border: 1px solid #6c757d;
     border-radius: 0.2875rem;
+    max-width: 100%;
+    flex: 1 1 auto;
+    min-width: 0;
     cursor: pointer;
-    transition: color 0.25s ease-in-out, background-color 0.3s ease-in-out, border-color 0.3s ease-in-out;
 }
 
-.pattern-btn:hover,
-.pattern-btn:active,
-.pattern-btn.active {
-    color: #ffffff;
+.pattern-select::picker(select) {
+    background-color: #ffffff;
+    border: 1px solid #6c757d;
+    border-radius: 0.2875rem;
+}
+
+.pattern-select option {
+    padding: 0.2875rem 0.575rem;
+    color: #6c757d;
+    cursor: pointer;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.pattern-select option:not(:checked):hover {
+    background-color: #cfe2ff;
+    color: #00365E;
+}
+
+.pattern-select option:checked {
     background-color: #6c757d;
-    border-color: #6c757d;
+    color: #ffffff;
+}
+
+.pattern-select:focus-visible {
+    outline: 2px solid #0d6efd;
+    outline-offset: 2px;
 }
