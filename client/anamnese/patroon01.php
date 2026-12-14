@@ -7,7 +7,6 @@ $form = new PatternFormHelper();
 
 $clientId = $_SESSION['clientId'];
 $antwoorden = $Main->getAnswers($clientId, 1);
-$answers = $antwoorden;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['navbutton'])) {
 

@@ -40,7 +40,14 @@ class PatternFormHelper
             </div>
         </div>";
     }
-
+    public function numberinput(string $question, string $name, ?string $value, int $min, int $max, float $step,string $placeholder): string
+    {
+        $val = htmlspecialchars($value ?? '');
+        return "<div class='question'>
+            <p>$question</p>
+            <input type='number' step='$step' name='$name' value='$val' min='$min' max='$max' placeholder='$placeholder'>
+        </div>";
+    }
     // Open tekstvak vraag
     public function textarea(string $question, string $name, ?string $value, int $rows = 1, int $cols = 25): string
     {
@@ -71,7 +78,38 @@ class PatternFormHelper
             $checkboxes
         </div>";
     }
+    public function yesNoWithContent(string $question, string $radioName, mixed $currentRadio, array $items, string $checkboxName, ?string $binaryMask = ''): string
+    {
+        $checkedJa  = ((string)$currentRadio === '1') ? 'checked' : '';
+        $checkedNee = ((string)$currentRadio === '0') ? 'checked' : '';
 
+        $checkboxes = '';
+        foreach ($items as $i => $label) {
+            $nr = $i + 1;
+            $checked = (isset($binaryMask[$i]) && $binaryMask[$i] === '1') ? 'checked' : '';
+            $checkboxes .= "<div class='question'>
+                <div class='observe'>
+                    <input type='checkbox' name='$checkboxName$nr' value='1' $checked>
+                    <p>$label</p>
+                </div>
+            </div>";
+        }
+
+        return "<div class='question'>
+            <p>$question</p>
+            <div class='checkboxes'>
+                <div class='question-answer'>
+                    <input class='radio' type='radio' name='$radioName' value='1' $checkedJa>
+                    <label>Ja</label>
+                    <div class='checkfield'>$checkboxes</div>
+                </div>
+                <p>
+                    <input type='radio' name='$radioName' value='0' $checkedNee>
+                    <label>Nee</label>
+                </p>
+            </div>
+        </div>";
+    }
     // 4. Complete pagina layout met header, sidebar en Vorige/Volgende knoppen
     public function renderLayout(string $title, string $patternTitle, string $contentHtml, ?string $alert = null): string
     {   

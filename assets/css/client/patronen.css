@@ -35,15 +35,6 @@ body {
     padding: 20px;
 }
 
-.pages{
-    padding: 5px;
-    border-radius: 5px;
-    font-weight: bold;
-    font-size: 20px;
-    color: white;
-    background-color: #DD0069;
-}
-
 .form{
     height: 100%;
     width: 100%;
@@ -73,14 +64,6 @@ body {
     border-radius: 5px;
 }
 
-.questions, .results{
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    padding: 20px;
-}
-
-/* Make text inputs usable and responsive. Remove the fixed height:0 which collapses inputs. */
 input[type="text"], input, textarea {
     height: auto;
     width: 100%;
@@ -90,31 +73,18 @@ input[type="text"], input, textarea {
     border-radius: 3px;
 }
 
+textarea {
+    overflow: hidden;
+    resize: vertical;
+}
+
 .checkfield {
     display: none;
     width: 100%;
 }
 
-textarea{
-    width: 300px;
-    padding: 2px;
-    overflow: hidden;
-    resize: vertical;
-    border: 2px solid #00365E;
-    border-radius: 3px;
-}
-
 .radio:checked ~ .checkfield {
     display: block;
-}
-
-input[type="text"], textarea {
-    height: auto;
-    width: 100%;
-    box-sizing: border-box;
-    padding: 10px;
-    border: 2px solid #00365E;
-    border-radius: 3px;
 }
 
 input[type="checkbox"], input[type="radio"] {
@@ -123,8 +93,16 @@ input[type="checkbox"], input[type="radio"] {
     margin: 0 !important;
     cursor: pointer;
     flex-shrink: 0 !important;
-    
-}.question-answer{
+}
+
+input[type="number"] {
+    width: 200px;
+    padding: 10px 15px;
+    flex-shrink: 0;
+    align-self: center;
+}
+
+.question-answer{
     display: flex;
     gap: 5px;
     align-items: center;
