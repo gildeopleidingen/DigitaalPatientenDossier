@@ -110,6 +110,39 @@ class PatternFormHelper
             </div>
         </div>";
     }
+    public function yesNoWithContentWithTextbox(string $question, string $radioName, mixed $currentRadio, array $items, array $antwoorden = []): string
+    {
+        $checkedJa  = ((string)$currentRadio === '1') ? 'checked' : '';
+        $checkedNee = ((string)$currentRadio === '0') ? 'checked' : '';
+
+        $checkboxes = '';
+        foreach ($items as $name => $label) {
+            $checked = !empty($antwoorden[$name]) ? 'checked' : '';
+            $val     = htmlspecialchars($antwoorden["{$name}_welke"] ?? '');
+            $checkboxes .= "<div class='question'>
+                <div class='observe'>
+                    <input type='checkbox' name='$name' value='1' $checked>
+                    <p>$label</p>
+                </div>
+                <textarea rows='1' cols='25' name='{$name}_welke'>$val</textarea>
+            </div>";
+        }
+
+        return "<div class='question'>
+            <p>$question</p>
+            <div class='checkboxes'>
+                <div class='question-answer'>
+                    <input class='radio' type='radio' name='$radioName' value='1' $checkedJa>
+                    <label>Ja</label>
+                    <div class='checkfield'>$checkboxes</div>
+                </div>
+                <p>
+                    <input type='radio' name='$radioName' value='0' $checkedNee>
+                    <label>Nee</label>
+                </p>
+            </div>
+        </div>";
+    }
     // 4. Complete pagina layout met header, sidebar en Vorige/Volgende knoppen
     public function renderLayout(string $title, string $patternTitle, string $contentHtml, ?string $alert = null): string
     {   
