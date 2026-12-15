@@ -99,12 +99,12 @@ class PatternFormHelper
         foreach ($items as $i => $label) {
             $nr = $i + 1;
             $checked = (isset($binaryObservatie[$i]) && $binaryObservatie[$i] === '1') ? 'checked' : '';
-            $checkboxes .= "<div class='question'>
-                <div class='observe'>
+            $checkboxes .= "<label class='question'>
+                <span class='observe'>
                     <input type='checkbox' name='observatie$nr' value='1' $checked>
-                    <p>$label</p>
-                </div>
-            </div>";
+                    <span>$label</span>
+                </span>
+            </label>";
         }
 
         return "<div class='observation'>
@@ -181,8 +181,8 @@ class PatternFormHelper
         include __DIR__ . '/../includes/n-sidebar.php';
         $sidebar = ob_get_clean();
         $alertBox = $alert ? "<div class='alert alert-danger mb-3'>$alert</div>" : "";
-        $showPrev = "<button name='navbutton' class='btn btn-secondary' type='submit' value='prev'>Vorige</button>";
-        $showNext = "<button name='navbutton' class='btn btn-secondary' type='submit' value='next'>Volgende</button>";
+        $showPrev = "<button name='navbutton' class='btn btn-secondary vorigebtn' type='submit' value='prev'>Vorige</button>";
+        $showNext = "<button name='navbutton' class='btn btn-secondary volgendebtn' type='submit' value='next'>Volgende</button>";
         $clientId = htmlspecialchars((string)($_SESSION['clientId'] ?? ''));
 
         return "<!DOCTYPE html>

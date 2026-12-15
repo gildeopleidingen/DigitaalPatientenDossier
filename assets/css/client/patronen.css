@@ -141,10 +141,30 @@ input[type="number"] {
     padding-bottom: 20px;
 }
 
+.observation .question {
+    background: #ffffff;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    transition: background-color .15s, border-color .15s;
+    max-width: 50%;
+    cursor: pointer;
+}
+
+.observation .question:hover {
+    background: #f8fbff;
+    border-color: #86b7fe;
+    border-radius: 6px;
+}
+
 .observe{
     display: flex;
     align-items: center;
     gap: 10px;
+}
+
+.observe span {
+    margin: 0;
+    padding: 8px 8px;
 }
 
 .submit{
@@ -152,6 +172,18 @@ input[type="number"] {
     gap: 10px;
     display: flex;
     justify-content: space-between;
+}
+
+.submit .btn {
+    transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.15s ease;
+}
+
+.submit .btn:hover {
+    transform: translateY(-1px);
+}
+
+.submit .btn:active {
+    transform: translateY(0);
 }
 
 .pattern-header {
