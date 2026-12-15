@@ -96,6 +96,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const checkbox = form.querySelector(`input[type="checkbox"][name="${escapedName}"]`);
             if (checkbox) {
                 checkbox.checked = Boolean(val);
+                checkbox.dispatchEvent(new Event('change', { bubbles: true }))
                 continue;
             }
 

@@ -35,15 +35,6 @@ body {
     padding: 20px;
 }
 
-.pages{
-    padding: 5px;
-    border-radius: 5px;
-    font-weight: bold;
-    font-size: 20px;
-    color: white;
-    background-color: #DD0069;
-}
-
 .form{
     height: 100%;
     width: 100%;
@@ -73,14 +64,6 @@ body {
     border-radius: 5px;
 }
 
-.questions, .results{
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    padding: 20px;
-}
-
-/* Make text inputs usable and responsive. Remove the fixed height:0 which collapses inputs. */
 input[type="text"], input, textarea {
     height: auto;
     width: 100%;
@@ -90,31 +73,30 @@ input[type="text"], input, textarea {
     border-radius: 3px;
 }
 
+textarea {
+    overflow: hidden;
+    resize: vertical;
+}
+
 .checkfield {
     display: none;
     width: 100%;
 }
 
-textarea{
-    width: 300px;
-    padding: 2px;
-    overflow: hidden;
-    resize: vertical;
-    border: 2px solid #00365E;
-    border-radius: 3px;
+.question > textarea {
+    height: 70px;
+    width: 600px;
+    max-width: 100%;
+    flex-shrink: 0;
+}
+
+.text-area:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 .radio:checked ~ .checkfield {
     display: block;
-}
-
-input[type="text"], textarea {
-    height: auto;
-    width: 100%;
-    box-sizing: border-box;
-    padding: 10px;
-    border: 2px solid #00365E;
-    border-radius: 3px;
 }
 
 input[type="checkbox"], input[type="radio"] {
@@ -123,17 +105,32 @@ input[type="checkbox"], input[type="radio"] {
     margin: 0 !important;
     cursor: pointer;
     flex-shrink: 0 !important;
-    
-}.question-answer{
+}
+
+input[type="number"] {
+    width: 200px;
+    padding: 10px 15px;
+    flex-shrink: 0;
+    align-self: center;
+}
+
+.question-answer{
     display: flex;
     gap: 5px;
     align-items: center;
-
 }
 
 .checkboxes{
     display: flex;
+    align-items: center;
     gap: 20px;
+}
+
+.checkboxes p{
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin: 0;
 }
 
 .observation{
@@ -144,10 +141,30 @@ input[type="checkbox"], input[type="radio"] {
     padding-bottom: 20px;
 }
 
+.observation .question {
+    background: #ffffff;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    transition: background-color .15s, border-color .15s;
+    max-width: 50%;
+    cursor: pointer;
+}
+
+.observation .question:hover {
+    background: #f8fbff;
+    border-color: #86b7fe;
+    border-radius: 6px;
+}
+
 .observe{
     display: flex;
     align-items: center;
     gap: 10px;
+}
+
+.observe span {
+    margin: 0;
+    padding: 8px 8px;
 }
 
 .submit{
@@ -155,4 +172,96 @@ input[type="checkbox"], input[type="radio"] {
     gap: 10px;
     display: flex;
     justify-content: space-between;
+}
+
+.submit .btn {
+    transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.15s ease;
+}
+
+.submit .btn:hover {
+    transform: translateY(-1px);
+}
+
+.submit .btn:active {
+    transform: translateY(0);
+}
+
+.pattern-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.pattern-title {
+    margin: 0;
+    font-size: calc(1.275rem + 0.3vw);
+    font-weight: 500;
+    line-height: 1.2;
+    color: #0d6efd;
+}
+
+.pattern-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.575rem;
+    max-width: 100%;
+}
+
+.pattern-nav-label {
+    font-size: 1.00625rem;
+    font-weight: 600;
+    color: #6c757d;
+}
+
+.pattern-select,
+.pattern-select::picker(select) {
+    appearance: base-select;
+}
+
+.pattern-select {
+    font: inherit;
+    font-size: 1.00625rem;
+    line-height: 1.4;
+    padding: 0.2875rem 0.575rem;
+    color: #6c757d;
+    background-color: #ffffff;
+    border: 1px solid #6c757d;
+    border-radius: 0.2875rem;
+    max-width: 100%;
+    flex: 1 1 auto;
+    min-width: 0;
+    cursor: pointer;
+}
+
+.pattern-select::picker(select) {
+    background-color: #ffffff;
+    border: 1px solid #6c757d;
+    border-radius: 0.2875rem;
+}
+
+.pattern-select option {
+    padding: 0.2875rem 0.575rem;
+    color: #6c757d;
+    cursor: pointer;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.pattern-select option:not(:checked):hover {
+    background-color: #cfe2ff;
+    color: #00365E;
+}
+
+.pattern-select option:checked {
+    background-color: #6c757d;
+    color: #ffffff;
+}
+
+.pattern-select:focus-visible {
+    outline: 2px solid #0d6efd;
+    outline-offset: 2px;
 }

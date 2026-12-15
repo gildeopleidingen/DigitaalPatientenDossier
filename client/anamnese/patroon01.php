@@ -7,9 +7,8 @@ $form = new PatternFormHelper();
 
 $clientId = $_SESSION['clientId'];
 $antwoorden = $Main->getAnswers($clientId, 1);
-$answers = $antwoorden;
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['navbutton'])) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['navbutton']) || isset($_POST['snelnav']))) {
 
     PatroonModel::saveAnswers(
         (int)$_SESSION['clientId'],
@@ -17,16 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['navbutton'])) {
         1,
         $_POST
     );
-
-    // Navigation
-    switch ($_POST['navbutton']) {
-        case 'next':
-            header("Location: patroon02.php");
-            exit;
-        case 'prev':
-            header("Location: patroon11.php");
-            exit;
-    }
+    $form->handleNavigation(1);
 }
 
   $observatieLijst = [
@@ -59,9 +49,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['navbutton'])) {
   $content .= $form->observationSection($observatieLijst, $antwoorden['observatie'] ?? '');
 
   echo $form->renderLayout(
+      1,
       "Anamnese – Patroon 1",
       "1. Patroon van gezondheidsbeleving en -instandhouding",
-      $content,
-      "patroon11.php",
-      "patroon02.php"
-);
+      $content
+  );

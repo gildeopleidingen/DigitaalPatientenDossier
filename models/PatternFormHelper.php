@@ -17,13 +17,10 @@ class PatternFormHelper
         </div>";
     }
 
-    // 2. Ja/Nee keuzes met tekstvak voor toelichting
-    public function yesNoWithText(string $question, string $radioName, string $textName, mixed $currentRadio, ?string $currentText, string $placeholder = 'en wel?'): string
+    private function yesNoWrapper(string $question, string $radioName, mixed $currentRadio, string $innerHtml): string
     {
         $checkedJa  = ((string)$currentRadio === '1') ? 'checked' : '';
         $checkedNee = ((string)$currentRadio === '0') ? 'checked' : '';
-
-        $safeText   = htmlspecialchars($currentText ?? '');
 
         return "<div class='question'>
             <p>$question</p>
@@ -31,7 +28,7 @@ class PatternFormHelper
                 <div class='question-answer'>
                     <input class='radio' type='radio' name='$radioName' value='1' $checkedJa>
                     <label>Ja</label>
-                    <textarea rows='1' cols='25' class='checkfield' placeholder='$placeholder' name='$textName'>$safeText</textarea>
+                    $innerHtml
                 </div>
                 <p>
                     <input type='radio' name='$radioName' value='0' $checkedNee>
@@ -41,6 +38,45 @@ class PatternFormHelper
         </div>";
     }
 
+    private function redirectToPattern(int $nr): never
+    {
+        header("Location: " . sprintf('patroon%02d.php', $nr));
+        exit;
+    }
+
+    public function handleNavigation(int $currentPage): void
+    {
+        if (isset($_POST['navbutton'])) {
+            if ($_POST['navbutton'] === 'prev') {
+                $this->redirectToPattern($currentPage <= 1 ? 11 : $currentPage - 1);
+            }
+            if ($_POST['navbutton'] === 'next') {
+                $this->redirectToPattern($currentPage >= 11 ? 1 : $currentPage + 1);
+            }
+        }
+            
+        if (preg_match('/^patroon(\d{1,2})$/', $_POST['snelnav'] ?? '', $m) && $m[1] >= 1 && $m[1] <= 11) { $this->redirectToPattern((int)$m[1]); }
+    }
+
+    // 2. Ja/Nee keuzes met tekstvak voor toelichting
+    public function yesNoWithText(string $question, string $radioName, string $textName, mixed $currentRadio, ?string $currentText, string $placeholder = 'en wel?'): string
+    {
+        $safeText = htmlspecialchars($currentText ?? '');
+        return $this->yesNoWrapper(
+            $question,
+            $radioName,
+            $currentRadio,
+            "<textarea rows='1' cols='25' class='checkfield' placeholder='$placeholder' name='$textName'>$safeText</textarea>"
+        );
+    }
+    public function numberinput(string $question, string $name, ?string $value, int $min, int $max, float $step,string $placeholder): string
+    {
+        $val = htmlspecialchars($value ?? '');
+        return "<div class='question'>
+            <p>$question</p>
+            <input type='number' step='$step' name='$name' value='$val' min='$min' max='$max' placeholder='$placeholder'>
+        </div>";
+    }
     // Open tekstvak vraag
     public function textarea(string $question, string $name, ?string $value, int $rows = 1, int $cols = 25): string
     {
@@ -58,12 +94,12 @@ class PatternFormHelper
         foreach ($items as $i => $label) {
             $nr = $i + 1;
             $checked = (isset($binaryObservatie[$i]) && $binaryObservatie[$i] === '1') ? 'checked' : '';
-            $checkboxes .= "<div class='question'>
-                <div class='observe'>
+            $checkboxes .= "<label class='question'>
+                <span class='observe'>
                     <input type='checkbox' name='observatie$nr' value='1' $checked>
-                    <p>$label</p>
-                </div>
-            </div>";
+                    <span>$label</span>
+                </span>
+            </label>";
         }
 
         return "<div class='observation'>
@@ -71,21 +107,73 @@ class PatternFormHelper
             $checkboxes
         </div>";
     }
-
-    // 4. Complete pagina layout met header, sidebar en Vorige/Volgende knoppen
-    public function renderLayout(string $title, string $patternTitle, string $contentHtml, string $prevUrl = '', string $nextUrl = '', ?string $alert = null): string
+    public function yesNoWithContent(string $question, string $radioName, mixed $currentRadio, array $items, string $checkboxName, ?string $binaryMask = ''): string
     {
+        $checkboxes = '';
+        foreach ($items as $i => $label) {
+            $nr = $i + 1;
+            $checked = (isset($binaryMask[$i]) && $binaryMask[$i] === '1') ? 'checked' : '';
+            $checkboxes .= "<div class='question'>
+                <div class='observe'>
+                    <input type='checkbox' name='$checkboxName$nr' value='1' $checked>
+                    <p>$label</p>
+                </div>
+            </div>";
+        }
+
+        return $this->yesNoWrapper($question, $radioName, $currentRadio, "<div class='checkfield'>$checkboxes</div>");
+    }
+
+    public function yesNoWithContentWithTextbox(string $question, string $radioName, mixed $currentRadio, array $items, array $antwoorden = []): string
+    {
+        $checkboxes = '';
+        foreach ($items as $name => $label) {
+            $checked = !empty($antwoorden[$name]) ? 'checked' : '';
+            $val     = htmlspecialchars($antwoorden["{$name}_welke"] ?? '');
+            $disabled = $checked ? '' : 'disabled';
+            $checkboxes .= "<div class='question'>
+                <div class='observe'>
+                    <input type='checkbox' name='$name' value='1' $checked onchange=\"this.closest('.question').querySelector('textarea').disabled = !this.checked\">
+                    <p>$label</p>
+                </div>
+                <textarea class='text-area' rows='1' cols='25' name='{$name}_welke' $disabled>$val</textarea>
+            </div>";
+        }
+
+        return $this->yesNoWrapper($question, $radioName, $currentRadio, "<div class='checkfield'>$checkboxes</div>");
+    }
+    // 4. Complete pagina layout met header, sidebar en Vorige/Volgende knoppen
+    public function renderLayout(int $currentPage, string $title, string $patternTitle, string $contentHtml, ?string $alert = null): string
+    {
+        $patternNames = [
+            1  => '1. Patroon van gezondheidsbeleving en -instandhouding',
+            2  => '2. Voedings- en stofwisselingspatroon',
+            3  => '3. Uitscheidingspatroon',
+            4  => '4. Activiteitenpatroon',
+            5  => '5. Slaap- en rustpatroon',
+            6  => '6. Cognitie- en waarnemingspatroon',
+            7  => '7. Zelfbelevingspatroon',
+            8  => '8. Rollen- en relatiepatroon',
+            9  => '9. Seksualiteits- en voortplantingspatroon',
+            10 => '10. Stressverwerkingspatroon (probleemhantering)',
+            11 => '11. Waarden- en levensbeschouwingspatroon',
+        ];
+        $patternOptions = '';
+        foreach ($patternNames as $i => $label) {
+            $selected = ($i === $currentPage) ? ' selected' : '';
+            $safeLabel = htmlspecialchars($label, ENT_QUOTES, 'UTF-8');
+            $patternOptions .= "<option value='patroon$i'$selected>$safeLabel</option>";
+        }
+
         ob_start();
         include __DIR__ . '/../includes/n-header.php';
         $header = ob_get_clean();
-
         ob_start();
         include __DIR__ . '/../includes/n-sidebar.php';
         $sidebar = ob_get_clean();
-
         $alertBox = $alert ? "<div class='alert alert-danger mb-3'>$alert</div>" : "";
-        $prevBtn  = $prevUrl ? "<button name='navbutton' class='btn btn-secondary' type='submit' value='prev'>Vorige</button>" : "";
-        $nextBtn  = $nextUrl ? "<button name='navbutton' class='btn btn-secondary' type='submit' value='next'>Volgende</button>" : "";
+        $showPrev = "<button name='navbutton' class='btn btn-secondary vorigebtn' type='submit' value='prev'>Vorige</button>";
+        $showNext = "<button name='navbutton' class='btn btn-secondary volgendebtn' type='submit' value='next'>Volgende</button>";
         $clientId = htmlspecialchars((string)($_SESSION['clientId'] ?? ''));
 
         return "<!DOCTYPE html>
@@ -97,21 +185,29 @@ class PatternFormHelper
     <link rel='icon' type='image/x-icon' href='../../assets/images/favicon.ico'>
     <link rel='stylesheet' href='../../assets/css/client/patronen.css'>
     <link rel='stylesheet' href='../../assets/vendor/bootstrap/css/bootstrap.min.css'>
+    <link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css'>
 </head>
 <body style='overflow: hidden;'>
     <form method='POST' data-client-id='$clientId'>
-        <div class='main'>
-            $header
+    <div class='main'>
+            $header 
             $sidebar
             <div class='mt-5 pt-5 content'>
                 <div class='mt-4 mb-3 bg-white p-3' style='height: 90%; overflow: auto;'>
                     $alertBox
                     <div class='form-content'>
-                        <div class='h4 text-primary'>$patternTitle</div>
+                        <div class='pattern-header'>
+                            <div class='pattern-title'>$patternTitle</div>
+                            <div class='pattern-nav'>
+                                <label class='pattern-nav-label' for='pattern-select'>Snel naar patroon:</label>
+                                <select id='pattern-select' name='snelnav' class='pattern-select' onchange='this.form.requestSubmit()'>$patternOptions</select>
+                            </div>
+                        </div>
+
                         <div class='form'>
                             <div class='questionnaire'>$contentHtml</div>
                         </div>
-                        <div class='submit'>$prevBtn $nextBtn</div>
+                        <div class='submit'>$showPrev $showNext</div>
                     </div>
                 </div>
             </div>
@@ -120,5 +216,6 @@ class PatternFormHelper
     <script src='../../assets/js/form-autosave.js'></script>
 </body>
 </html>";
+
     }
 }
