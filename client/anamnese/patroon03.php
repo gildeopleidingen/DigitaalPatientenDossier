@@ -7,7 +7,7 @@ $form = new PatternFormHelper();
 $clientId = $_SESSION['clientId'];
 $antwoorden = $Main->getAnswers($clientId, 3);
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['navbutton'])) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['navbutton']) || isset($_POST['snelnav']))) {
 
     PatroonModel::saveAnswers(
         (int)$_SESSION['clientId'],

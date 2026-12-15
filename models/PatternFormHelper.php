@@ -162,7 +162,7 @@ class PatternFormHelper
         ];
         $patternOptions = '';
         foreach ($patternNames as $i => $label) {
-            if (isset($_POST['navbutton']) && $_POST['navbutton'] === "patroon$i") {
+            if (empty($_POST['navbutton']) && isset($_POST['snelnav']) && $_POST['snelnav'] === "patroon$i") {
                 $target = ($i < 10) ? "patroon0$i.php" : "patroon$i.php";
                 header("Location: $target");
                 exit;
@@ -229,7 +229,7 @@ class PatternFormHelper
                             <div class='pattern-title'>$patternTitle</div>
                             <div class='pattern-nav'>
                                 <label class='pattern-nav-label' for='pattern-select'>Snel naar patroon:</label>
-                                <select id='pattern-select' name='navbutton' class='pattern-select' onchange='this.form.requestSubmit()'>$patternOptions</select>
+                                <select id='pattern-select' name='snelnav' class='pattern-select' onchange='this.form.requestSubmit()'>$patternOptions</select>
                             </div>
                         </div>
 
