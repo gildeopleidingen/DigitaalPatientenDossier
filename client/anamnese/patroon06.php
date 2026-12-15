@@ -15,6 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['navbutton']) || isse
         6,
         $_POST
     );
+    $form->handleNavigation(6);
 }
 
 $observatieLijst = [
@@ -61,6 +62,7 @@ $content .= $form->textarea("- Wat doet u om pijn/ongemak zoveel mogelijk te voo
 $content .= $form->observationSection($observatieLijst, $antwoorden['observatie'] ?? '');
 
 echo $form->renderLayout(
+    6,
     "Anamnese — Cognitie- en waarnemingspatroon",
     "6. Cognitie- en waarnemingspatroon",
     $content

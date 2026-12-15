@@ -15,6 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['navbutton']) || isse
         3,
         $_POST
     );
+    $form->handleNavigation(3);
 }
 
 $observatieLijst = [
@@ -41,7 +42,8 @@ $content .= $form->yesNoWithText("Hebt u last van transpiratie?", "transpiratie"
 $content .= $form->observationSection($observatieLijst, $antwoorden['observatie'] ?? '');
 
 echo $form->renderLayout(
+    3,
     "Anamnese — Uitscheidingspatroon",
     "3. Uitscheidingspatroon",
-    $content,
+    $content
 );

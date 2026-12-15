@@ -16,6 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['navbutton']) || isse
         1,
         $_POST
     );
+    $form->handleNavigation(1);
 }
 
   $observatieLijst = [
@@ -48,8 +49,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['navbutton']) || isse
   $content .= $form->observationSection($observatieLijst, $antwoorden['observatie'] ?? '');
 
   echo $form->renderLayout(
+      1,
       "Anamnese – Patroon 1",
       "1. Patroon van gezondheidsbeleving en -instandhouding",
-      $content,
-
-);
+      $content
+  );

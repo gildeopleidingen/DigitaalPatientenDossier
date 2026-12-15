@@ -17,13 +17,10 @@ class PatternFormHelper
         </div>";
     }
 
-    // 2. Ja/Nee keuzes met tekstvak voor toelichting
-    public function yesNoWithText(string $question, string $radioName, string $textName, mixed $currentRadio, ?string $currentText, string $placeholder = 'en wel?'): string
+    private function yesNoWrapper(string $question, string $radioName, mixed $currentRadio, string $innerHtml): string
     {
         $checkedJa  = ((string)$currentRadio === '1') ? 'checked' : '';
         $checkedNee = ((string)$currentRadio === '0') ? 'checked' : '';
-
-        $safeText   = htmlspecialchars($currentText ?? '');
 
         return "<div class='question'>
             <p>$question</p>
@@ -31,7 +28,7 @@ class PatternFormHelper
                 <div class='question-answer'>
                     <input class='radio' type='radio' name='$radioName' value='1' $checkedJa>
                     <label>Ja</label>
-                    <textarea rows='1' cols='25' class='checkfield' placeholder='$placeholder' name='$textName'>$safeText</textarea>
+                    $innerHtml
                 </div>
                 <p>
                     <input type='radio' name='$radioName' value='0' $checkedNee>
@@ -39,6 +36,43 @@ class PatternFormHelper
                 </p>
             </div>
         </div>";
+    }
+
+    private function redirectToPattern(int $nr): never
+    {
+        header("Location: " . sprintf('patroon%02d.php', $nr));
+        exit;
+    }
+
+    public function handleNavigation(int $currentPage): void
+    {
+        if (isset($_POST['navbutton'])) {
+            if ($_POST['navbutton'] === 'prev') {
+                $this->redirectToPattern($currentPage <= 1 ? 11 : $currentPage - 1);
+            }
+            if ($_POST['navbutton'] === 'next') {
+                $this->redirectToPattern($currentPage >= 11 ? 1 : $currentPage + 1);
+            }
+        }
+
+    
+        for ($i = 1 ; $i <= 11 ; $i++) {
+            if (isset($_POST['snelnav']) && $_POST['snelnav'] === "patroon$i") {
+                $this->redirectToPattern($i);
+            }
+        }
+    }
+
+    // 2. Ja/Nee keuzes met tekstvak voor toelichting
+    public function yesNoWithText(string $question, string $radioName, string $textName, mixed $currentRadio, ?string $currentText, string $placeholder = 'en wel?'): string
+    {
+        $safeText = htmlspecialchars($currentText ?? '');
+        return $this->yesNoWrapper(
+            $question,
+            $radioName,
+            $currentRadio,
+            "<textarea rows='1' cols='25' class='checkfield' placeholder='$placeholder' name='$textName'>$safeText</textarea>"
+        );
     }
     public function numberinput(string $question, string $name, ?string $value, int $min, int $max, float $step,string $placeholder): string
     {
@@ -80,9 +114,6 @@ class PatternFormHelper
     }
     public function yesNoWithContent(string $question, string $radioName, mixed $currentRadio, array $items, string $checkboxName, ?string $binaryMask = ''): string
     {
-        $checkedJa  = ((string)$currentRadio === '1') ? 'checked' : '';
-        $checkedNee = ((string)$currentRadio === '0') ? 'checked' : '';
-
         $checkboxes = '';
         foreach ($items as $i => $label) {
             $nr = $i + 1;
@@ -95,26 +126,11 @@ class PatternFormHelper
             </div>";
         }
 
-        return "<div class='question'>
-            <p>$question</p>
-            <div class='checkboxes'>
-                <div class='question-answer'>
-                    <input class='radio' type='radio' name='$radioName' value='1' $checkedJa>
-                    <label>Ja</label>
-                    <div class='checkfield'>$checkboxes</div>
-                </div>
-                <p>
-                    <input type='radio' name='$radioName' value='0' $checkedNee>
-                    <label>Nee</label>
-                </p>
-            </div>
-        </div>";
+        return $this->yesNoWrapper($question, $radioName, $currentRadio, "<div class='checkfield'>$checkboxes</div>");
     }
+
     public function yesNoWithContentWithTextbox(string $question, string $radioName, mixed $currentRadio, array $items, array $antwoorden = []): string
     {
-        $checkedJa  = ((string)$currentRadio === '1') ? 'checked' : '';
-        $checkedNee = ((string)$currentRadio === '0') ? 'checked' : '';
-
         $checkboxes = '';
         foreach ($items as $name => $label) {
             $checked = !empty($antwoorden[$name]) ? 'checked' : '';
@@ -128,25 +144,11 @@ class PatternFormHelper
             </div>";
         }
 
-        return "<div class='question'>
-            <p>$question</p>
-            <div class='checkboxes'>
-                <div class='question-answer'>
-                    <input class='radio' type='radio' name='$radioName' value='1' $checkedJa>
-                    <label>Ja</label>
-                    <div class='checkfield'>$checkboxes</div>
-                </div>
-                <p>
-                    <input type='radio' name='$radioName' value='0' $checkedNee>
-                    <label>Nee</label>
-                </p>
-            </div>
-        </div>";
+        return $this->yesNoWrapper($question, $radioName, $currentRadio, "<div class='checkfield'>$checkboxes</div>");
     }
     // 4. Complete pagina layout met header, sidebar en Vorige/Volgende knoppen
-    public function renderLayout(string $title, string $patternTitle, string $contentHtml, ?string $alert = null): string
-    {   
-        $currentPage = (int)str_replace("patroon", "", basename($_SERVER['PHP_SELF'], ".php"));
+    public function renderLayout(int $currentPage, string $title, string $patternTitle, string $contentHtml, ?string $alert = null): string
+    {
         $patternNames = [
             1  => '1. Patroon van gezondheidsbeleving en -instandhouding',
             2  => '2. Voedings- en stofwisselingspatroon',
@@ -162,36 +164,9 @@ class PatternFormHelper
         ];
         $patternOptions = '';
         foreach ($patternNames as $i => $label) {
-            if (empty($_POST['navbutton']) && isset($_POST['snelnav']) && $_POST['snelnav'] === "patroon$i") {
-                $target = ($i < 10) ? "patroon0$i.php" : "patroon$i.php";
-                header("Location: $target");
-                exit;
-            }
             $selected = ($i === $currentPage) ? ' selected' : '';
             $safeLabel = htmlspecialchars($label, ENT_QUOTES, 'UTF-8');
             $patternOptions .= "<option value='patroon$i'$selected>$safeLabel</option>";
-        }
-
-        if (isset($_POST['navbutton'])) {
-            switch ($_POST['navbutton']) {
-                case "prev":
-                    $e = ($currentPage <= 1) ? 11 : $currentPage - 1;
-                    if ($e < 10) {
-                        header("Location: patroon0$e.php");
-                    } else {
-                        header("Location: patroon$e.php");
-                    }
-                    exit;
-
-                case "next":
-                    $e = ($currentPage >= 11) ? 1 : $currentPage + 1;
-                    if ($e < 10) {
-                        header("Location: patroon0$e.php");
-                    } else {
-                        header("Location: patroon$e.php");
-                    }
-                    exit;
-            }
         }
 
         ob_start();

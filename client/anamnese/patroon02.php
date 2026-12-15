@@ -16,6 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['navbutton']) || isse
         2,
         $_POST
     );
+    $form->handleNavigation(2);
 }
 
 $observatieLijst = [
@@ -39,7 +40,8 @@ $content .= $form->radioGroup("Heeft u het koud of warm?", "gevoel", ["0" => "No
 $content .= $form->observationSection($observatieLijst, $antwoorden['observatie'] ?? '');
 
 echo $form->renderLayout(
+    2,
     "Anamnese — Voedings- en Stofwisselingspatroon",
     "2. Voedings- en stofwisselingspatroon",
-    $content,
+    $content
 );

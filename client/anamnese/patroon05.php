@@ -15,6 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['navbutton']) || isse
         5,
         $_POST
     );
+    $form->handleNavigation(5);
 }
 $observatieLijst = [
     "Verstoord slaap- en rustpatroon"
@@ -34,6 +35,7 @@ $content .= $form->radioGroup("- Kunt u zich gemakkelijk ontspannen?", "gemakkel
 $content .= $form->observationSection($observatieLijst, $antwoorden['observatie'] ?? '');
 
 echo $form->renderLayout(
+    5,
     "Anamnese — Slaap- en rustpatroon",
     "5. Slaap- en rustpatroon",
     $content
