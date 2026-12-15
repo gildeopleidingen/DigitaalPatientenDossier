@@ -54,13 +54,8 @@ class PatternFormHelper
                 $this->redirectToPattern($currentPage >= 11 ? 1 : $currentPage + 1);
             }
         }
-
-    
-        for ($i = 1 ; $i <= 11 ; $i++) {
-            if (isset($_POST['snelnav']) && $_POST['snelnav'] === "patroon$i") {
-                $this->redirectToPattern($i);
-            }
-        }
+            
+        if (preg_match('/^patroon(\d{1,2})$/', $_POST['snelnav'] ?? '', $m) && $m[1] >= 1 && $m[1] <= 11) { $this->redirectToPattern((int)$m[1]); }
     }
 
     // 2. Ja/Nee keuzes met tekstvak voor toelichting
@@ -135,11 +130,7 @@ class PatternFormHelper
         foreach ($items as $name => $label) {
             $checked = !empty($antwoorden[$name]) ? 'checked' : '';
             $val     = htmlspecialchars($antwoorden["{$name}_welke"] ?? '');
-            if ($checked === '') {
-                $disabled = 'disabled';
-            } else {
-                $disabled = '';
-            }
+            $disabled = $checked ? '' : 'disabled';
             $checkboxes .= "<div class='question'>
                 <div class='observe'>
                     <input type='checkbox' name='$name' value='1' $checked onchange=\"this.closest('.question').querySelector('textarea').disabled = !this.checked\">
