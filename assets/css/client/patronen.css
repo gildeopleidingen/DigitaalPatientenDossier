@@ -90,6 +90,11 @@ textarea {
     flex-shrink: 0;
 }
 
+.text-area:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 .radio:checked ~ .checkfield {
     display: block;
 }

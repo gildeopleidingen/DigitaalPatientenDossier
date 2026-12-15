@@ -135,12 +135,17 @@ class PatternFormHelper
         foreach ($items as $name => $label) {
             $checked = !empty($antwoorden[$name]) ? 'checked' : '';
             $val     = htmlspecialchars($antwoorden["{$name}_welke"] ?? '');
+            if ($checked === '') {
+                $disabled = 'disabled';
+            } else {
+                $disabled = '';
+            }
             $checkboxes .= "<div class='question'>
                 <div class='observe'>
-                    <input type='checkbox' name='$name' value='1' $checked>
+                    <input type='checkbox' name='$name' value='1' $checked onchange=\"this.closest('.question').querySelector('textarea').disabled = !this.checked\">
                     <p>$label</p>
                 </div>
-                <textarea rows='1' cols='25' name='{$name}_welke'>$val</textarea>
+                <textarea class='text-area' rows='1' cols='25' name='{$name}_welke' $disabled>$val</textarea>
             </div>";
         }
 
